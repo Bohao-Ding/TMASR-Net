@@ -1,41 +1,38 @@
 # Final completed experiment results
 
-TMASR-Net (G4), the Temporal-Mean-Anchored Sub-pixel Residual Network, combines centre-excluded sequence self-supervision with a full-resolution temporal mean, compact spatial representation and a zero-initialized residual head. It learns directly from noisy sequences without clean training references. The primary result is retention of measured reconstruction PSNR with substantially fewer parameters and faster model execution than the original DeepInterpolation architecture.
+TMASR-Net, the Temporal-Mean-Anchored Sub-pixel Residual Network, combines centre-excluded sequence self-supervision with a full-resolution temporal mean, compact spatial representation and a zero-initialized residual head. It learns directly from noisy sequences without clean training references. The primary result is retention of measured reconstruction PSNR with substantially fewer parameters and faster model execution than the original DeepInterpolation architecture.
 
-This page shares 124 experiment entries and 16,677 scalar endpoint rows. The capacity collection contains 405 trained runs and 135 deterministic baseline evaluations; the formal attribution study contains 252 trained runs plus nine temporal means. Normally completed controls are included whether their numerical result improves the baseline or not.
+This page shares 136 experiment entries and 17,117 scalar endpoint rows. The capacity collection contains 405 trained runs and 135 deterministic baseline evaluations; the formal attribution study contains 252 trained runs plus nine temporal means. Normally completed controls are included whether their numerical result improves the baseline or not.
 
 - [Experiment names, changes and purposes](experiments.csv)
 - [Complete final scalar results](results.csv)
 - [Architecture explanation](figure/architecture_comparison.png)
 
+## New results released 18 October 2026
+
+[Native comparisons and amplitude analysis](../docs/external_comparison.md) document the 12 new experiment entries: four native-input profiles, three method-minus-TMASR-Net bootstrap comparisons, one same-weight CellMincer sensitivity and four signed-amplitude analyses. The CSV includes all 24 native blocks with the one unstable validation block explicitly marked, all 75/150/300-frame bootstrap sensitivities and 24 overall/waveform amplitude summaries. The 16,677 historical numerical rows are unchanged; 440 rows are added. Existing category tables below summarize the historical collection; the linked report covers the new categories.
+
+The 60-neighbour matched result and four-neighbour native profiles are separate comparisons. FAST uses fewer parameters and has higher native observed-frame scores; native output-frame access/statistical conditions differ. Shared-GPU execution seconds are resource diagnostics, not a new speed ranking. See the report for coverage and exact conditions.
+
 ## Core matched comparison
 
-At w30 (60 excluded-centre context frames), G4 has **139,204** parameters versus **15,704,769** for the original-architecture DI reproduction: **112.8x fewer parameters**. Convolution-only arithmetic is **80.4--83.9x lower**. RTX 5070 Ti batch-1 isolated forward measurements give **3.7--4.2x speedup** (FP16, channels-last, warmup20, repeats100; ratio of three-seed mean median times).
+At w30 (60 excluded-centre context frames), TMASR-Net has **139,204** parameters versus **15,704,769** for the original-architecture DI reproduction: **112.8x fewer parameters**. Convolution-only arithmetic is **80.4--83.9x lower**. RTX 5070 Ti batch-1 isolated forward measurements give **3.7--4.2x speedup** (FP16, channels-last, warmup20, repeats100; ratio of three-seed mean median times).
 
-| Recording | DI MAE | DI MSE | G4 MSE | G4 minus MSE-DI |
+| Recording | DI MAE | DI MSE | TMASR-Net (MSE) | TMASR-Net minus DI-MSE |
 |---|---:|---:|---:|---:|
 | 01.00 | 15.4435 | 15.8617 | 15.8586 | -0.0031 |
 | 01.01 | 28.5024 | 28.7237 | 28.7149 | -0.0089 |
 | 03.00 | 13.2788 | 13.3705 | 13.3642 | -0.0063 |
 
-Values are seed-0 validation PSNR (dB), after 75 epochs and objective-specific validation selection. The MAE-DI/G4 three-seed results and extra completed MSE-DI seed are separately labelled in the CSV. The objective-controlled G1--G5 study finds +0.2450/+0.2435 dB for MSE versus MAE and -0.0020/-0.0036 dB for half-grid versus full-grid placement. Its averaged G4 convolution cost is 1.464 GFLOPs versus G2's 5.334 GFLOPs.
+Values are seed-0 validation PSNR (dB), after 75 epochs and objective-specific validation selection. The MAE-DI/TMASR-Net three-seed results and extra completed MSE-DI seed are separately labelled in the CSV. The objective-controlled five-model design study finds +0.2450/+0.2435 dB for MSE versus MAE and -0.0020/-0.0036 dB for half-grid versus full-grid placement. Its averaged TMASR-Net convolution cost is 1.464 GFLOPs versus Full-resolution MSE network's 5.334 GFLOPs.
 
-## Model names and frozen experiment codes
+## Model names and provenance
 
-| Paper name | Experiment code |
-|---|---|
-| Full-resolution MAE | G1 |
-| Full-resolution MSE | G2 |
-| Sub-pixel MAE | G3 |
-| TMASR-Net | G4 |
-| Deeper full-resolution MSE | G5 |
-| 4× sub-pixel residual model | G8 |
-
-Names are presentation aliases. Existing registry strings, checkpoint keys and CSV experiment identifiers retain their original spelling. Spatial restoration mechanisms provide design foundations; the contribution is their adaptation and integration into centre-excluded noisy-sequence reconstruction and its measured quality–cost performance.
+Presentation uses descriptive names: TMASR-Net, full-resolution MAE/MSE networks, sub-pixel MAE network, deeper full-resolution MSE network and factor-4 rearrangement control. Stable registry strings and CSV experiment identifiers preserve historical provenance. Mean anchoring, rearrangement and residual learning are design foundations; their integration and measured sequence-reconstruction cost/quality are the framework contribution.
 
 ## Reading the result table
 
-`experiment_id` joins the two CSVs. Each scalar retains its recording, window/input offsets, seed, split, aggregation, measurement conditions, metric name, value and unit. Blank fields mean unmeasured or inapplicable. `single run` rows remain separate from `mean across N completed seeds` and `sample SD across N completed seeds`. The category tables below average completed seeds for display; the complete per-seed values remain in the CSV. Deterministic temporal baselines repeat evaluation labels, rather than independent random training.
+`experiment_id` joins the two CSVs. Each scalar retains its recording, window/input offsets, seed, split, aggregation, measurement conditions, metric name, value and unit. Blank fields mean unmeasured or inapplicable. A numerical instability is identified in its conditions rather than imputed or silently pooled. `single run` rows remain separate from `mean across N completed seeds` and `sample SD across N completed seeds`. The category tables below average completed seeds for display; the complete per-seed values remain in the CSV. Deterministic temporal baselines repeat evaluation labels, rather than independent random training.
 
 PSNR uses each noisy target frame's range; clean PSNR is a separate synthetic diagnostic endpoint. Historical gSSIM and standard local SSIM are distinct. Frozen evaluation segments were previously inspected. `model forward`, `sequence processing` and `GPU-resident sequence compute` are separate timing scopes. Device and warmup details are supplied per row; a missing recorded GPU name is not inferred. The 4060 Laptop measurements are not reassigned to the 5070 Ti. Conv3d arithmetic includes the temporal kernel; the adapted DeepCAD-RT arm reports 254.611 GFLOPs at 512x512 and 242.800 GFLOPs at 498x490. Acquisition waiting is excluded from process timing.
 
@@ -49,16 +46,16 @@ Each condition has 30 events and 708 overlapping no-event windows. Sensitivity i
 
 | Model | Poisson peak | AUC | Descriptive 95% bootstrap interval | Sensitivity (%) | Empirical FPR (%) |
 |---|---:|---:|---|---:|---:|
-| g4 | 16 | 1.000000 | 1.000000--1.000000 | 100.0 | 5.085 |
-| g4 | 32 | 1.000000 | 1.000000--1.000000 | 100.0 | 5.085 |
-| g2 | 16 | 0.999812 | 0.999247--1.000000 | 100.0 | 5.085 |
-| g2 | 32 | 1.000000 | 1.000000--1.000000 | 100.0 | 5.085 |
-| g8 | 16 | 0.997646 | 0.994114--0.999953 | 100.0 | 4.802 |
-| g8 | 32 | 0.999341 | 0.997974--1.000000 | 100.0 | 5.085 |
+| TMASR-Net | 16 | 1.000000 | 1.000000--1.000000 | 100.0 | 5.085 |
+| TMASR-Net | 32 | 1.000000 | 1.000000--1.000000 | 100.0 | 5.085 |
+| Full-resolution MSE network | 16 | 0.999812 | 0.999247--1.000000 | 100.0 | 5.085 |
+| Full-resolution MSE network | 32 | 1.000000 | 1.000000--1.000000 | 100.0 | 5.085 |
+| Factor-4 rearrangement control | 16 | 0.997646 | 0.994114--0.999953 | 100.0 | 4.802 |
+| Factor-4 rearrangement control | 32 | 0.999341 | 0.997974--1.000000 | 100.0 | 5.085 |
 | temporal_mean | 16 | 0.998258 | 0.995009--0.999953 | 100.0 | 5.085 |
 | temporal_mean | 32 | 0.999153 | 0.997363--1.000000 | 100.0 | 4.944 |
 
-G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, so this diagnostic offers limited separation; amplitude and peak-time errors remain separate dynamic endpoints. [Correction and interpretation](../docs/event_roc_correction.md).
+TMASR-Net AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, so this diagnostic offers limited separation; amplitude and peak-time errors remain separate dynamic endpoints. [Correction and interpretation](../docs/event_roc_correction.md).
 
 ## Capacity and block study
 
@@ -81,7 +78,7 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| Past-only G4 | Use only offsets -2 and -1; two input frames | Measure reconstruction with no future-frame waiting | mean_psnr_db (dB; val): 01.00/w2_causal=15.85; 01.01/w2_causal=28.68; 03.00/w2_causal=13.31 |
+| Past-only TMASR-Net | Use only offsets -2 and -1; two input frames | Measure reconstruction with no future-frame waiting | mean_psnr_db (dB; val): 01.00/w2_causal=15.85; 01.01/w2_causal=28.68; 03.00/w2_causal=13.31 |
 
 ## Context on demand screen
 
@@ -110,7 +107,7 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 | subpixel_psnr_aligned_b8d3 | same inference graph as subpixel_residual_b8d3 | PSNR without inference overhead | mean_psnr_db (dB; val): 01.00/w2=15.86; 01.00/w4=15.86; 01.01/w2=28.69; 01.01/w4=28.71; 03.00/w2=13.32; 03.00/w4=13.3 |
 | subpixel_psnr_selection_b8d3 | same inference graph as subpixel_residual_b8d3; selection change only | endpoint-aligned checkpoint selection | mean_psnr_db (dB; val): 01.00/w2=15.86; 01.01/w2=28.69; 03.00/w2=13.32 |
 
-## G4w30 confirmation
+## Matched 60-neighbour TMASR-Net confirmation
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
@@ -164,7 +161,7 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 |---|---|---|---|
 | original_di_unet_mae | direct centre-frame output without anchor or residual path | original DeepInterpolation architecture reproduction | mean_psnr_db (dB; val): 01.00/w30=15.43; 01.01/w30=28.5; 03.00/w30=13.28 |
 
-## G1--G5 and mechanism attribution
+## five-model design and mechanism attribution
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
@@ -195,7 +192,7 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| slimmable_psnr_aligned_b8d3 | G4 geometry with nested channel slices at widths 1.0/0.5/0.25 | single-model multi-operating-point frontier | mean_psnr_db (dB; val): 01.00/w2=15.54; 01.01/w2=28.62; 03.00/w2=13.19 |
+| slimmable_psnr_aligned_b8d3 | TMASR-Net geometry with nested channel slices at widths 1.0/0.5/0.25 | single-model multi-operating-point frontier | mean_psnr_db (dB; val): 01.00/w2=15.54; 01.01/w2=28.62; 03.00/w2=13.19 |
 | subpixel4_psnr_aligned_b8d3 | 4 x pixel unshuffle, B8-D3 residual U-Net and pixel shuffle | extreme computation relocation | mean_psnr_db (dB; val): 01.00/w2=15.57; 01.01/w2=28.37; 03.00/w2=12.93 |
 | subpixel_psnr_aligned_b8d3 | same inference graph as subpixel_residual_b8d3 | PSNR without inference overhead | mean_psnr_db (dB; val): 01.00/w2=15.86; 01.01/w2=28.69; 03.00/w2=13.32 |
 
@@ -230,7 +227,7 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| Additional-recording validation (retrained G4) | Fixed G4-w2 design trained separately on 02.00 and 04.00 | Evaluate the fixed design after training on additional recordings | mean_psnr_db (dB; val): 02.00/w2=26.63; 04.00/w2=34.66 |
+| Additional-recording validation (retrained TMASR-Net) | Fixed TMASR-Net-w2 design trained separately on 02.00 and 04.00 | Evaluate the fixed design after training on additional recordings | mean_psnr_db (dB; val): 02.00/w2=26.63; 04.00/w2=34.66 |
 
 ## Attribution
 
@@ -249,8 +246,8 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| g4 | Sequential TIFF-to-output processing | Measure full processing cost including I/O, preprocessing and transfers | total (ms/frame; sequence processing): 01.00/w2=9.813; 01.01/w2=8.264; 03.00/w2=8.735 |
-| g2 | Sequential TIFF-to-output processing | Measure full processing cost including I/O, preprocessing and transfers | total (ms/frame; sequence processing): 01.00/w2=7.818; 01.01/w2=8.619; 03.00/w2=7.881 |
+| TMASR-Net | Sequential TIFF-to-output processing | Measure full processing cost including I/O, preprocessing and transfers | total (ms/frame; sequence processing): 01.00/w2=9.813; 01.01/w2=8.264; 03.00/w2=8.735 |
+| Full-resolution MSE network | Sequential TIFF-to-output processing | Measure full processing cost including I/O, preprocessing and transfers | total (ms/frame; sequence processing): 01.00/w2=7.818; 01.01/w2=8.619; 03.00/w2=7.881 |
 
 ## Streaming forward
 
@@ -263,9 +260,9 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| g4 | 2x sub-pixel mean-anchored residual model | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=41.32; synthetic300_peak32/w2=43.12 |
-| g2 | Full-resolution MSE compact control | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=43.5; synthetic300_peak32/w2=44.66 |
-| g8 | 4x sub-pixel compact model | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=31.06; synthetic300_peak32/w2=33.28 |
+| TMASR-Net | 2x sub-pixel mean-anchored residual model | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=41.32; synthetic300_peak32/w2=43.12 |
+| Full-resolution MSE network | Full-resolution MSE compact control | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=43.5; synthetic300_peak32/w2=44.66 |
+| Factor-4 rearrangement control | 4x sub-pixel compact model | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=31.06; synthetic300_peak32/w2=33.28 |
 | temporal_mean | Parameter-free four-neighbour mean | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=29.26; synthetic300_peak32/w2=31.49 |
 | constrained | Shared spatial encoder with dynamic-constrained temporal estimator | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=34.65; synthetic300_peak32/w2=36.56 |
 | learned | Same shared spatial backbone with learned 1x1 temporal fusion | Measure clean-reference error and transient response under Poisson/Gaussian noise | clean_psnr (dB; diagnostic clean reference): synthetic300_peak16/w2=41.91; synthetic300_peak32/w2=43.8 |
@@ -296,13 +293,13 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
 | raw | Raw movie | Measure detected ROI count and median relative trace noise | roi_count (count; full recording utility): 01.00=245; 01.01=434; 03.00=412 |
-| g4_denoised | G4-w2 processed movie | Measure detected ROI count and median relative trace noise | roi_count (count; full recording utility): 01.00/w2=437; 01.01/w2=816; 03.00/w2=1176 |
+| g4_denoised | TMASR-Net-w2 processed movie | Measure detected ROI count and median relative trace noise | roi_count (count; full recording utility): 01.00/w2=437; 01.01/w2=816; 03.00/w2=1176 |
 
 ## Shared encoder cost
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| g4 | Independent frame encoding; g4 | Measure feature reuse cost before committing to real-recording training |  |
+| TMASR-Net | Joint neighbour processing in the mean-anchored sub-pixel network | Measure feature reuse cost before committing to real-recording training |  |
 | learned | Independent frame encoding; learned | Measure feature reuse cost before committing to real-recording training |  |
 | constrained_uncached | Independent frame encoding; constrained_uncached | Measure feature reuse cost before committing to real-recording training |  |
 | constrained_cached | Independent frame encoding; constrained_cached | Measure feature reuse cost before committing to real-recording training |  |
@@ -311,8 +308,8 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| g4_w2 | g4 w2 | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): measured=0.6912 |
-| g4_w4 | g4 w4 | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): w4=0.7199 |
+| g4_w2 | TMASR-Net w2 | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): measured=0.6912 |
+| g4_w4 | TMASR-Net w4 | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): w4=0.7199 |
 | core_only | core only | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): measured=0.6779 |
 | outer_linear | outer linear | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): measured=0.908 |
 | outer_capacity | outer capacity | Measure pooled context-bypass inference cost | p50_ms (ms/frame; model forward): measured=0.9479 |
@@ -323,9 +320,9 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| g4_w2 | g4 w2 | Measure wider-context arithmetic and latency | p50_ms (ms/frame; model forward): measured=0.6581 |
-| g4_w4 | g4 w4 | Measure wider-context arithmetic and latency | p50_ms (ms/frame; model forward): w4=0.6995 |
-| g4_w4_498 | g4 w4 498 | Measure wider-context arithmetic and latency | p50_ms (ms/frame; model forward): w4=0.6632 |
+| g4_w2 | TMASR-Net w2 | Measure wider-context arithmetic and latency | p50_ms (ms/frame; model forward): measured=0.6581 |
+| g4_w4 | TMASR-Net w4 | Measure wider-context arithmetic and latency | p50_ms (ms/frame; model forward): w4=0.6995 |
+| g4_w4_498 | TMASR-Net w4 498 | Measure wider-context arithmetic and latency | p50_ms (ms/frame; model forward): w4=0.6632 |
 
 ## Shared width sweep
 
@@ -339,18 +336,18 @@ G4 AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity here, s
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| g4 | 2x rearrangement | Measure whether the additional convolution reduction lowers forward time | p50_ms (ms/frame; model forward): (4, 512, 512)/w2=0.675; (4, 498, 490)/w2=0.6943 |
+| TMASR-Net | 2x rearrangement | Measure whether the additional convolution reduction lowers forward time | p50_ms (ms/frame; model forward): (4, 512, 512)/w2=0.675; (4, 498, 490)/w2=0.6943 |
 | subpixel4 | 4x rearrangement | Measure whether the additional convolution reduction lowers forward time | p50_ms (ms/frame; model forward): (4, 512, 512)/w2=0.6561; (4, 498, 490)/w2=0.6976 |
 
 ## Residual diagnostics
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| directionality | Fixed G4 reconstruction residual | Measure scan-line lag-1 autocovariances | 01.00 ratio=102.1; 01.01 ratio=42.38; 03.00 ratio=25.59 |
-| row_decomposition | Fixed G4 reconstruction residual | Measure row-profile energies and association with neighbouring and target rows | 01.00 transfer_r2=0.001053; 01.00 transfer_r2=0.005637; 01.01 transfer_r2=0.0001373; 01.01 transfer_r2=0.0003769; 03.00 transfer_r2=0.0009376; 03.00 transfer_r2=0.0001525 |
+| directionality | Fixed TMASR-Net reconstruction residual | Measure scan-line lag-1 autocovariances | 01.00 ratio=102.1; 01.01 ratio=42.38; 03.00 ratio=25.59 |
+| row_decomposition | Fixed TMASR-Net reconstruction residual | Measure row-profile energies and association with neighbouring and target rows | 01.00 transfer_r2=0.001053; 01.00 transfer_r2=0.005637; 01.01 transfer_r2=0.0001373; 01.01 transfer_r2=0.0003769; 03.00 transfer_r2=0.0009376; 03.00 transfer_r2=0.0001525 |
 
 ## Architecture schematic and tools
 
-![Original DI and G4](figure/architecture_comparison.png)
+![Original DeepInterpolation and TMASR-Net](figure/architecture_comparison.png)
 
-Figure 1 was restored to the author-selected [raster schematic](figure/architecture_comparison.png) on 13 October 2026. It was generated and revised with OpenAI imagegen on 12 October 2026; the interface did not expose a model version. Channels, dimensions, skips and the excluded-centre target path were verified against the implementation. AI use is disclosed under the [Elsevier explanatory-image policy](https://www.elsevier.com/en-au/about/policies-and-standards/generative-ai-policies-for-journals). Experimental endpoints and the numerical plots remain unchanged.
+The approved schematic was generated with OpenAI imagegen on 12 October and revised on 17 October 2026; no image-model version was provided. This release copies that image unchanged. Scalar data, comparison scopes and source definitions are documented here and in the [technical report](../docs/technical_report.md). No manuscript PDF, raw/reconstructed pixels or weights are distributed.

@@ -36,3 +36,11 @@ Figure1用R/grid/svglite复刻，公开新增results/figure/architecture_compari
 按作者要求恢复SVG重绘前的TMASR-Net图片，研究Git 28f323d与公开Git 97eaf0c的PNG原字节一致。Figure 1的SVG/PDF移出论文和公开目录，留在研究artifacts/figure1_rollback_20261013/rejected_vector；历史矢量脚本仅写入该归档，不覆盖当前稿件。最新审稿文字修润、数值图2–4、论文数据和公开实验CSV保持。
 
 实际CSV核对：w30三记录TMASR-Net及DI-MAE均有seed0/1/2；DI-MSE为01.00 seed0/1、01.01 seed0、03.00 seed0。三种子配对尚缺五项DI-MSE，不是整个项目没有重复实验；G1–G5已有五种子。外部已有改编DeepCAD-RT结构对照，FAST/CellMincer尚无直接实验。建议先补五项DI-MSE，再FAST，按贡献需要决定CellMincer与完整流程测速。详情见研究docs/research/followup_evidence_20261013.md和followup_inventory.json。本次未训练、未GPU评估或测速。
+
+## 2026-10-18 Native results and public-state review
+
+Public release expands the catalog from 124 experiments/16,677 scalar rows to 136/17,117. All historical numerical rows remain unchanged. New entries contain native TMASR-Net/FAST/CellMincer/DeepCAD-RT profiles, saved conditional paired bootstrap, a distinct same-weight CellMincer guard and signed-amplitude diagnostics from saved values. One unstable native validation block is flagged and excluded from stable aggregation. No logs, interruption histories, configurations, weights, raw/reconstructed images or ROI traces are added.
+
+Presentation uses model names; old machine identifiers remain for provenance. The currently approved architecture PNG is copied from the editable manuscript workspace, with imagegen provenance dated 12/17 October. Matched-60-neighbour parameter/forward claims remain distinct from native inputs, shared-GPU diagnostics and narrow-window file processing. No training/inference/benchmark/bootstrap or hash checks were run. Existing frozen evidence is unchanged.
+
+The research workspace is now organized into Research, Essay, Submission, Achrived and this independent public repository. Publication uses normal sequential commits on the existing main; the private manuscript and source-data package are not uploaded. Complete per-frame/ROI source-data deposit and a persistent citation remain separate publication work.

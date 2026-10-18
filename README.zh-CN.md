@@ -4,17 +4,17 @@
 
 ## 最终实验结果
 
-**[查看全部已完成实验](results/README.md)** · [实验目录](results/experiments.csv) · [完整最终指标](results/results.csv) · [框架对比图](results/figure/architecture_comparison.png)
+**[查看已完成实验](results/README.md)** · [实验目录](results/experiments.csv) · [完整最终指标](results/results.csv) · [原生方法比较与幅值分析](docs/external_comparison.md)
 
-核心模型命名为 **TMASR-Net（Temporal-Mean-Anchored Sub-pixel Residual Network；G4）**。它将 DeepInterpolation 的连续序列自监督思想、全分辨率时间均值与紧凑亚像素残差修正整合，两条预测分支均排除中心帧，无需干净参考图像进行训练。匹配 w30（60 帧上下文）时，G4 为 **139,204** 参数，原版架构 DI 为 **15,704,769** 参数：参数减少 **112.8 倍**，卷积算术减少 **80.4–83.9 倍**，RTX 5070 Ti 上批量 1 独立前向提速 **3.7–4.2 倍**。三记录 seed 0 的验证重建 PSNR 与 MSE-DI 的差均小于 **0.009 dB**。
+**TMASR-Net（Temporal-Mean-Anchored Sub-pixel Residual Network）**将全分辨率时间均值估计与紧凑亚像素残差修正结合，两条路径均排除中心帧，直接从带噪序列自监督学习，无需干净训练参考。匹配 w30（60 邻帧）时，模型为 **139,204** 参数，复现原版架构 DeepInterpolation 为 **15,704,769** 参数：参数压缩 **112.8 倍**、卷积算术减少 **80.4–83.9 倍**，同一 RTX 5070 Ti 上批量 1 隔离模型前向提速 **3.7–4.2 倍**。三记录 seed 0 经检查点选择后的观测帧验证 PSNR 相对 MSE 训练的 DeepInterpolation 降低均小于 **0.009 dB**。
 
-公开结果包含 **124 个实验条目和 16,677 个标量指标**，覆盖容量、G1–G5 归因、原版 DI 的 MAE/MSE、结构与窗口、下采样加宽、仿真、标准局部 SSIM、效率、ROI/Suite2p、因果输入和新增记录验证。已有完整单种子结果与多种子汇总分别标识；各实验说明改动、测试目的和最终数值。贡献与测量定义见[解释报告](docs/technical_report.zh-CN.md)。模型前向和完整流程时间分列。
+公开目录现含 **136 个实验条目、17,117 行标量结果**。原有 16,677 行数值保留，新增 FAST、CellMincer、原生 DeepCAD-RT 比较、既有固定模型两层配对 bootstrap、独立的 CellMincer 输入敏感性及保存幅度的有符号偏差汇总。单种子、多种子、原生输入规则、验证/既往评价覆盖及计时范围分别注明；一个原生验证失稳块明确标记，不纳入稳定质量汇总。
 
-[事件 ROC 更正说明](docs/event_roc_correction.md)：已修复原始帧号到预测行号的映射，使用原有权重重新评价，并补充实测假阳性率。G4 两个仿真噪声条件的 AUC 均为 1.000000；各方法的灵敏度均达到 100%，正文以幅值和峰时指标区分动态响应。
+[解释报告](docs/technical_report.zh-CN.md)围绕完整框架及匹配对照展开。原生输入比较中 FAST 参数更少、观测帧 PSNR 更高，本项目不主张所有方法中全面领先。模型前向收益与文件处理耗时分开：已测窄窗口流程相对紧凑全分辨率对照没有一致的整流程加速。[事件 ROC 更正](docs/event_roc_correction.md)与有符号幅值分析描述不同的动态终点。
 
-![原版 DI 与 TMASR-Net（G4）的信息流](results/figure/architecture_comparison.png)
+![原版 DeepInterpolation 与 TMASR-Net 信息流](results/figure/architecture_comparison.png)
 
-Figure 1 于 2026-10-13 按作者要求恢复为重绘前的图片。该解释性框架图由 OpenAI imagegen 于 2026-10-12 生成并修订，接口未报告模型版本；文字、通道、尺寸、跳连及目标路径已对照实现核查。实验数值保持。
+当前框架图由 OpenAI imagegen 于 2026-10-12 生成、10-17 修订，接口未报告模型版本；本轮原样同步认可图件，不重绘。本轮没有新增训练、推理、测速或 bootstrap。论文全文及完整源数据候选包留在本地；公开文件包含代码、派生标量和解释性框架图，不含原始/重建影像数组或权重。
 
 DIP-LiteDenoising 是一个紧凑的 PyTorch 项目，用于实现和研究
 DeepInterpolation 式自监督时间预测中的 U-Net 模型族。模型从目标中心帧两侧的邻近帧

@@ -1,6 +1,8 @@
 # Event ROC correction and current results
 
-Updated 12 October 2026. This correction replaces the event ROC endpoints in release `4788fc2`. Existing seed-0 simulation checkpoints were re-evaluated in FP32; no training was started. The experiment catalog remains at 124 entries, with 16,677 scalar rows after adding the threshold, empirical false-positive rate and descriptive bootstrap bounds.
+Updated 12 October 2026. This correction replaces the event ROC endpoints in release `4788fc2`. Existing seed-0 simulation checkpoints were re-evaluated in FP32; no training was started. That correction produced a historical catalog of 124 entries and 16,677 scalar rows after adding the threshold, empirical false-positive rate and descriptive bootstrap bounds.
+
+Presentation names were aligned on 18 October 2026; the corrected ROC values are unchanged. The [current catalog](../results/README.md) also includes subsequent native comparisons and saved-amplitude diagnostics.
 
 ## What changed and why
 
@@ -14,18 +16,18 @@ Each noise condition uses signal seed 300, Poisson peak 16 or 32, Gaussian SD 0.
 
 | Model | Peak | AUC | Descriptive bootstrap 95% interval | Sensitivity (%) | Empirical FPR (%) |
 |---|---:|---:|---|---:|---:|
-| g4 | 16 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
-| g4 | 32 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
-| g2 | 16 | 0.999812 | 0.999247–1.000000 | 100.0 | 5.085 |
-| g2 | 32 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
-| g8 | 16 | 0.997646 | 0.994114–0.999953 | 100.0 | 4.802 |
-| g8 | 32 | 0.999341 | 0.997974–1.000000 | 100.0 | 5.085 |
+| TMASR-Net | 16 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
+| TMASR-Net | 32 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
+| Full-resolution MSE network | 16 | 0.999812 | 0.999247–1.000000 | 100.0 | 5.085 |
+| Full-resolution MSE network | 32 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
+| Factor-4 rearrangement control | 16 | 0.997646 | 0.994114–0.999953 | 100.0 | 4.802 |
+| Factor-4 rearrangement control | 32 | 0.999341 | 0.997974–1.000000 | 100.0 | 5.085 |
 | temporal_mean | 16 | 0.998258 | 0.995009–0.999953 | 100.0 | 5.085 |
 | temporal_mean | 32 | 0.999153 | 0.997363–1.000000 | 100.0 | 4.944 |
 
 The full-precision values, thresholds, counts and bootstrap bounds are in [results.csv](../results/results.csv). The 1,000-draw, seed-0 bootstrap resamples diagnostic event/window scores. Its intervals are descriptive: negative windows overlap, the two movies share a signal seed, and event-bearing and non-event cell types differ. They do not measure independent-film or biological replication.
 
-G4 has AUC 1.000000 at both noise levels, while every arm reaches 100% sensitivity at this threshold. The ROC diagnostic is therefore close to its ceiling even for temporal averaging. It supports event separability in this simulator; amplitude and peak-time errors answer different questions and remain the dynamic-response endpoints. This correction does not establish a new denoising-quality or biological-fidelity advantage.
+TMASR-Net has AUC 1.000000 at both noise levels, while every arm reaches 100% sensitivity at this threshold. The ROC diagnostic is therefore close to its ceiling even for temporal averaging. It supports event separability in this simulator; amplitude and peak-time errors answer different questions and remain the dynamic-response endpoints. This correction does not establish a new denoising-quality or biological-fidelity advantage.
 
 ## Verification and figure
 
