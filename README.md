@@ -4,452 +4,77 @@ Self-supervised image-sequence denoising and reconstruction with temporal-mean a
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-## Final experimental results
+The **Temporal-Mean-Anchored Sub-pixel Residual Network (TMASR-Net)** predicts a centre frame from its temporal neighbours. It combines a full-resolution neighbour mean with a compact network that learns residual corrections after a 2× spatial-to-channel rearrangement. Both paths exclude the complete centre frame, so training requires no clean image references.
 
-**[Browse completed experiments](results/README.md)** · [Experiment catalog](results/experiments.csv) · [Full final metrics](results/results.csv) · [Native comparisons and amplitude diagnostics](docs/external_comparison.md)
+![DeepInterpolation and TMASR-Net](results/figure/architecture_comparison.png)
 
-The **Temporal-Mean-Anchored Sub-pixel Residual Network (TMASR-Net)** combines a full-resolution temporal mean with compact sub-pixel residual correction for self-supervised image-sequence reconstruction. Both paths exclude the centre frame, so training requires no clean image references. With matched w30 inputs (60 neighbours), TMASR-Net uses **139,204 parameters** versus **15,704,769** for reproduced original-architecture DeepInterpolation: **112.8-fold fewer parameters**, **80.4–83.9-fold less convolution arithmetic**, and **3.7–4.2-fold faster isolated batch-1 forward execution** on the same RTX 5070 Ti. Seed-0 observed-frame validation PSNR, after checkpoint selection, is less than **0.009 dB** lower than MSE-trained DeepInterpolation on each of three recordings.
+The residual U-Net uses encoder widths 8/16/32, a 64-channel bottleneck and a zero-initialized output head. Experiments use Neurofinder calcium-imaging recordings and synthetic sequences.
 
-The catalog now contains **136 experiment entries and 17,117 scalar endpoints**. It retains all 16,677 historical values and adds native FAST/CellMincer/DeepCAD-RT profiles, existing fixed-model paired bootstrap, a separate CellMincer input sensitivity and saved-event signed-amplitude summaries. Single-seed models, multi-seed summaries, native input rules, validation/evaluation coverage and timing scopes are identified separately. The completed native results include an explicitly flagged unstable validation block; it is not used as stable quality evidence.
+## Main results
 
-The [technical explanation](docs/technical_report.md) describes the framework and matched controls. Native FAST is smaller and achieves higher observed-frame PSNR in the native-input comparison; the project makes no all-method leadership claim. Isolated forward savings and file-processing costs are distinct: the measured narrow-window pipeline has no consistent speed advantage over a compact full-resolution control. The [corrected event ROC](docs/event_roc_correction.md) and signed-amplitude analysis report separate dynamic endpoints.
+With matched **w30 inputs (60 neighbours)**, compared with reproduced original-architecture DeepInterpolation:
 
-![Original DeepInterpolation and TMASR-Net information flow](results/figure/architecture_comparison.png)
+| Measurement | TMASR-Net result |
+|---|---|
+| Parameters | **139,204**, versus 15,704,769: **112.8-fold reduction** |
+| Convolution arithmetic | **80.4–83.9-fold reduction** |
+| Isolated model-forward time | **3.7–4.2-fold speedup** on the same RTX 5070 Ti, batch 1, FP16, channels-last |
+| Observed-frame validation PSNR | Less than **0.009 dB lower** on each of three recordings; seed 0, validation-selected checkpoints |
 
-The current author-selected schematic was generated with OpenAI imagegen on 12 October and revised on 17 October 2026; its interface did not expose a model version. This release copies the approved schematic without redrawing it. No new training, inference, benchmark or bootstrap was run. The manuscript and its full source-data candidate remain local; public files contain code, derived scalar endpoints and explanatory artwork, with no original/reconstructed image arrays or weights.
+These are matched model-level measurements. File-processing costs, native-method comparisons and their input conditions are reported separately.
 
-TMASR-Net is a compact PyTorch implementation of the
-U-Net model family studied for DeepInterpolation-style self-supervised temporal
-prediction. It predicts an observed centre frame from neighbouring frames while
-excluding the centre frame from the input. The repository is intended for
-architecture inspection, model development, training and inference on
-scientific image sequences.
+**[Browse all completed experiments](results/README.md)** · [Experiment catalog](results/experiments.csv) · [Full scalar results](results/results.csv)
 
-The same Python distribution also contains the locked `paper_evidence_v1`
-experiment workflow and lightweight public evidence for the 405-run capacity
-study and the later 252-run objective-by-computation study. It does not contain
-downloaded recordings, pretrained weights, checkpoints, predicted frames or
-recoverable image arrays.
-
-## Why this project
-
-High-throughput scientific imaging produces long recordings whose analysis can
-be limited by model capacity, memory and device behaviour. This project exposes
-the tested width, depth and convolution-block choices as a small, explicit
-PyTorch model family. It supports controlled selection of model capacity and
-keeps the frozen experiment protocol, executable workflow and public audit
-evidence in one repository.
-
-The code focuses on three reusable components:
-
-- centre-excluded temporal-window construction;
-- configurable 2D U-Nets with standard, depthwise, inverted-residual and Ghost
-  blocks;
-- a minimal training, checkpoint, manifest and ordered-inference path.
-
-## Model family
-
-`bf` denotes the base feature width and `d` denotes encoder depth.
-
-| Variant | Base width | Depth | Block |
-|---|---:|---:|---|
-| `bf4_d2_standard` | 4 | 2 | standard double convolution |
-| `bf4_d3_standard` | 4 | 3 | standard double convolution |
-| `bf8_d2_standard` | 8 | 2 | standard double convolution |
-| `bf8_d3_standard_full_reference` | 8 | 3 | standard double convolution |
-| `bf8_d4_standard` | 8 | 4 | standard double convolution |
-| `bf16_d3_standard` | 16 | 3 | standard double convolution |
-| `bf8_d3_depthwise` | 8 | 3 | depthwise separable |
-| `bf8_d3_inverted_residual` | 8 | 3 | inverted residual |
-| `bf8_d3_ghost` | 8 | 3 | Ghost |
-
-`compact_di` is a readable alias for
-`bf8_d3_standard_full_reference`. The historical phrase `full_reference` is a
-registry label and does not mean that clean reference frames are used.
-
-The number of input channels is determined by the temporal window. For example,
-`WindowSpec(pre_frame=2, post_frame=2)` produces four neighbouring-frame input
-channels. The centre frame is always excluded.
-
-## Repository structure
-
-```text
-TMASR-Net/
-├── examples/
-│   └── quickstart_synthetic.py
-├── configs/
-│   ├── paper_evidence_v1/  # Frozen core, mechanism and protocol contracts
-│   ├── exploratory/        # Non-confirmatory screen configurations
-│   └── splits/             # Published split manifests (no image pixels)
-├── docs/                   # Technical report, reproduction and data boundaries
-├── evidence/
-│   ├── capacity_study_v1/  # Lightweight evidence for 405 trained runs
-│   └── paper_evidence_v1/  # Lightweight evidence for 252 trained runs
-├── scripts/                # Pipeline, plotting and manifest verification
-├── src/deepinterpolation_improve/
-│   ├── config/       # Window, dataset, training and inference configuration
-│   ├── data/         # Temporal datasets, windowing and synthetic data
-│   ├── inference/    # Ordered HDF5 inference
-│   ├── manifest/     # Run metadata and input compatibility checks
-│   ├── models/       # U-Net blocks, registry and the study model family
-│   ├── training/     # Losses, training, checkpointing and resume support
-│   └── experiments/paper_evidence_v1/ # Integrated experiment subpackage
-├── tests/            # Core and paper-evidence contract tests
-├── LICENSE
-├── NOTICE.md
-├── THIRD_PARTY_NOTICES.md
-├── README.md
-├── README.zh-CN.md
-└── pyproject.toml
-```
-
-## Requirements
-
-- Python 3.10 or newer
-- PyTorch 2.8 or newer
-- NumPy, h5py, tifffile, nibabel and tqdm
-
-For CUDA use, install a PyTorch build that matches the local CUDA environment
-before installing this project. Follow the official
-[PyTorch installation guide](https://pytorch.org/get-started/locally/) for the
-appropriate command.
+The catalog contains **136 experiment entries and 17,117 scalar rows**, covering capacity, design controls, temporal windows, simulation, ROI analyses, native FAST/CellMincer/DeepCAD-RT comparisons and conditional paired bootstrap. Completed controls are retained regardless of whether they improve the baseline.
 
 ## Installation
 
-Windows PowerShell:
+Requires Python 3.10+ and PyTorch 2.8+. Install a PyTorch build appropriate for your CPU or CUDA environment, then:
 
-```powershell
+```sh
 git clone https://github.com/Bohao-Ding/TMASR-Net.git
 cd TMASR-Net
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+```
+
+Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell, or `source .venv/bin/activate` on Linux/macOS, then:
+
+```sh
 python -m pip install -e ".[test]"
 ```
 
-Linux or macOS:
+The Python distribution remains `dip-lite-denoising`; imports use `deepinterpolation_improve`, and the experiment command is `dip-evidence`.
 
-```bash
-git clone https://github.com/Bohao-Ding/TMASR-Net.git
-cd TMASR-Net
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[test]"
-```
-
-## Paper-evidence workflow
-
-The installed `dip-evidence` command uses the same package as the reusable core.
-Formal configurations are isolated in `configs/paper_evidence_v1/`; exploratory
-screens are kept in `configs/exploratory/`.
-
-Audit the code/configuration contracts and enumerate the locked core matrix
-without local recordings:
-
-```powershell
-dip-evidence check
-dip-evidence paper-core --no-path-check
-```
-
-For a full local rerun, create an ignored machine-local path map, edit its three
-Neurofinder roots, then validate both the recordings and frozen splits:
-
-```powershell
-Copy-Item configs/paths.example.json configs/paths.local.json
-dip-evidence data-check --paths configs/paths.local.json
-dip-evidence paper-core --paths configs/paths.local.json
-dip-evidence paper-mechanism --paths configs/paths.local.json
-```
-
-The last two commands are dry plans. Add `--execute` only after checking their
-task snapshots; add `--resume` to continue existing local checkpoints. The
-complete locked sequence is also available as:
-
-```powershell
-python scripts/run_paper_evidence_pipeline.py --paths configs/paths.local.json
-```
-
-Verify the lightweight public evidence without training or data access:
-
-```powershell
-python scripts/build_distribution_manifest.py --check
-```
-
-The public path derivative is
-`evidence/paper_evidence_v1/tables/source_mapping.public.csv`. Its machine-local
-paths were replaced by repository-relative locations; the redaction and the
-original private-manifest hash are recorded in
-`evidence/distribution_manifest.json`. See [the reproduction guide](docs/reproduction.md)
-and [full technical report](docs/technical_report.md).
-
-## Quick functional reproduction
-
-List all model labels:
-
-```powershell
-python examples/quickstart_synthetic.py --list-variants
-```
-
-Run a one-epoch CPU training and inference check:
-
-```powershell
-python examples/quickstart_synthetic.py `
-  --variant compact_di `
-  --device cpu `
-  --epochs 1 `
-  --output-dir outputs/quickstart
-```
-
-On Linux or macOS, replace the PowerShell backticks with backslashes or enter
-the command on one line.
-
-The script generates a small calcium-like movie in memory, adds
-Poisson–Gaussian noise, trains the requested variant, reloads `best.pt`, and
-writes ordered predictions to HDF5. It does not download data or calculate
-PSNR, SSIM, latency or paper tables.
-
-Expected runtime outputs are:
-
-```text
-outputs/quickstart/
-├── predictions.h5
-└── training/
-    ├── best.pt
-    ├── checkpoint.pt
-    ├── loss_history.csv
-    └── manifest.json
-```
-
-These files are ignored by Git.
-
-## Creating a model
-
-Use one of the registered study variants:
+## Create TMASR-Net
 
 ```python
-from deepinterpolation_improve.models import create_model_variant
+from deepinterpolation_improve.experiments.paper_evidence_v1.models import create_variant
 
-model = create_model_variant(
-    "bf8_d3_ghost",
-    input_channels=4,
-    output_channels=1,
-)
+model = create_variant("paper_subpixel_b8d3_mse", input_channels=60)
+model.eval()
 ```
 
-Use `compact_di` for the compact standard-block configuration:
+Inputs have shape `[batch, neighbours, height, width]` and exclude the target frame. Use `input_channels=4` for w2, with 123,076 parameters. The model identifier preserves compatibility with existing experiments. `compact_di` is a separate full-resolution control.
 
-```python
-model = create_model_variant("compact_di", input_channels=4)
-```
+See [Python usage](docs/usage.md) for dataset, training and inference examples, and [reproduction](docs/reproduction.md) for the historical design-study workflow and local data configuration.
 
-The lower-level `create_model` API remains available when a custom width, depth
-or block configuration is required:
+## Documentation
 
-```python
-from deepinterpolation_improve.models import create_model
+| Document | Contents |
+|---|---|
+| [Final results](results/README.md) | Experiment categories, measurement definitions and complete scalar tables |
+| [Technical explanation](docs/technical_report.md) · [中文](docs/technical_report.zh-CN.md) | Architecture, matched comparisons, design controls and measurement scope |
+| [Native comparisons](docs/external_comparison.md) | Method-specific inputs, conditional bootstrap, CellMincer sensitivity and signed amplitudes |
+| [Event ROC](docs/event_roc_correction.md) | Corrected frame indexing and final event-detection endpoints |
+| [Python usage](docs/usage.md) | Model creation and reusable training/inference interfaces |
+| [Reproduction](docs/reproduction.md) | Data paths and the locked historical study |
+| [Historical evidence](evidence/README.md) | Capacity and design-study source tables |
+| [Data and licensing](docs/data_and_licensing.md) | Data sources, public contents and third-party terms |
 
-model = create_model(
-    "unet_single_1024",
-    {
-        "input_channels": 4,
-        "output_channels": 1,
-        "base_features": 12,
-        "depth": 3,
-        "block_type": "standard",
-    },
-)
-```
+## Data and provenance
 
-## Training on a TIFF movie
+Original recordings are obtained from [Neurofinder](https://github.com/codeneuro/neurofinder). This repository shares code, derived scalar measurements and explanatory artwork; it does not distribute raw/reconstructed image arrays or trained weights. Real-recording PSNR uses noisy observed frames; clean-reference metrics refer to simulation. Split, seed, metric and timing conditions accompany the results.
 
-The input TIFF is expected to contain a `[time, height, width]` sequence.
+The architecture schematic was generated with OpenAI imagegen and revised on 17 October 2026; the interface did not expose a model version. Numerical results come from recorded experiments.
 
-```python
-from pathlib import Path
-
-from deepinterpolation_improve.config import TrainingConfig, WindowSpec
-from deepinterpolation_improve.data import SingleTifDataset
-from deepinterpolation_improve.models import create_model_variant
-from deepinterpolation_improve.training import Trainer
-
-movie_path = Path("path/to/movie.tif")
-window = WindowSpec(pre_frame=2, post_frame=2, pre_post_omission=0)
-
-train_data = SingleTifDataset(
-    movie_path,
-    window=window,
-    start_frame=0,
-    end_frame=799,
-    randomize=True,
-    seed=7,
-)
-validation_data = SingleTifDataset(
-    movie_path,
-    window=window,
-    start_frame=804,
-    end_frame=999,
-    randomize=False,
-)
-
-model = create_model_variant("compact_di", train_data.input_shape[0])
-config = TrainingConfig(
-    output_dir=Path("outputs/my_run"),
-    run_uid="my_run",
-    model_name="compact_di",
-    loss="mean_absolute_error",
-    batch_size=4,
-    epochs=75,
-    learning_rate=1e-3,
-    scheduler_step_size=25,
-    scheduler_gamma=0.5,
-    device="cuda",
-    seed=7,
-)
-
-Trainer(model, train_data, validation_data, config).fit()
-```
-
-Choose non-overlapping train and validation intervals with enough temporal
-clearance for the selected window. The repository does not impose a universal
-split because recording length and acquisition conditions vary.
-
-## Resuming training
-
-Create the same model and dataset configuration, then point `resume_from` to a
-checkpoint:
-
-```python
-config = TrainingConfig(
-    output_dir=Path("outputs/my_run"),
-    run_uid="my_run",
-    model_name="compact_di",
-    epochs=100,
-    resume_from=Path("outputs/my_run/checkpoint.pt"),
-)
-```
-
-The checkpoint stores the model, optimizer, scheduler, AMP scaler and random
-states needed by the trainer.
-
-## Inference
-
-```python
-from pathlib import Path
-
-import torch
-
-from deepinterpolation_improve.inference import InferenceRunner
-from deepinterpolation_improve.models import create_model_variant
-
-model = create_model_variant("compact_di", validation_data.input_shape[0])
-checkpoint = torch.load(
-    "outputs/my_run/best.pt",
-    map_location="cpu",
-    weights_only=False,
-)
-model.load_state_dict(checkpoint["model_state"])
-
-InferenceRunner(
-    model,
-    validation_data,
-    output_file=Path("outputs/my_run/predictions.h5"),
-    batch_size=4,
-    device="cpu",
-    manifest_path=Path("outputs/my_run/manifest.json"),
-).run()
-```
-
-Inference uses an ordered copy of the dataset by default and stores both
-predictions and source frame indices. Manifest validation rejects incompatible
-window or input-shape settings.
-
-## Supported data adapters
-
-The source package includes adapters for:
-
-- in-memory NumPy arrays;
-- single and multiple TIFF movies;
-- optical-physiology HDF5 movies;
-- electrophysiology binary data;
-- Neurofinder directory layouts;
-- NIfTI fMRI volumes;
-- JSON-indexed movie collections;
-- synthetic calcium-like sequences.
-
-No raw recording is distributed in this repository. The `evidence/` directory
-contains only repository-authored aggregate, run-level or frame-level metrics,
-metadata and rendered figures. Users remain responsible for checking the
-licence and citation requirements of external datasets.
-
-## Third-party data and licence boundary
-
-The source package includes readers and download metadata for externally
-hosted data, including Neurofinder. These interfaces do not redistribute or
-relicense the data. As of 6 August 2026, the public CodeNeuro Neurofinder and
-datasets repositories did not state an explicit dataset licence or dataset DOI.
-Public download access should therefore not be interpreted as permission to
-republish the recordings. Users must obtain third-party data from the source
-provider and determine whether their intended use complies with the applicable
-conditions.
-
-The Allen Institute DeepInterpolation project is governed by its own licence,
-which includes restrictions not present in the MIT License. The MIT License in
-this repository covers only the independently written PyTorch source and its
-documentation. It grants no rights to Allen source code, Neurofinder data or
-other third-party materials. See [NOTICE.md](NOTICE.md) and
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Tests
-
-```powershell
-python -m pytest -q
-```
-
-The tests create their data and outputs in temporary directories. They verify
-the reusable model family, centre-frame exclusion, ordering, checkpoint/resume,
-the integrated experiment variants, strict state-dict loading, frozen task
-matrices, path overrides and evidence-analysis contracts.
-
-## Scope and limitations
-
-- The observed centre frame is a self-supervised target, not a clean ground
-  truth image.
-- Successful centre-frame prediction does not by itself prove noise removal,
-  biological-signal preservation or improved downstream analysis.
-- Public evidence permits audit of the two frozen local studies, but trained
-  checkpoints, raw recordings and predicted frames remain excluded.
-- The synthetic quickstart demonstrates software execution only. Reproducing
-  reported measurements requires the external recordings and the frozen study
-  protocol.
-- Performance and memory use depend on the temporal window, image size, batch
-  size, PyTorch build and hardware.
-- The matched evaluation segments in `paper_evidence_v1` had been inspected in
-  earlier exploration and are not an independent post-selection test set.
-
-## Relationship to DeepInterpolation
-
-This project is inspired by the self-supervised temporal-prediction principle
-introduced in:
-
-Lecoq, Jérôme, et al. “Removing Independent Noise in Systems Neuroscience Data
-Using DeepInterpolation.” *Nature Methods*, vol. 18, 2021, pp. 1401–1408.
-[https://doi.org/10.1038/s41592-021-01285-2](https://doi.org/10.1038/s41592-021-01285-2).
-
-The original Allen Institute project is available at
-[AllenInstitute/deepinterpolation](https://github.com/AllenInstitute/deepinterpolation).
-No legacy TensorFlow source code is included here.
-
-## License
-
-The original PyTorch source code in this repository is released under the
-[MIT License](LICENSE). The licence does not cover third-party software or
-datasets. See [NOTICE.md](NOTICE.md) and
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for provenance and reuse
-boundaries.
-
-No Zenodo archive or repository DOI has been created.
-
-## Local research and release responsibilities
-
-This checkout remains the independent public release repository. The complete local research workspace uses its own Git history and the consolidated research package as its development source. Do not install both checkouts into the same Python environment. This maintenance preserved the 51-file evidence manifest and did not publish new scientific results or push commits. See [maintenance context](MEMORY.md).
+The sequence-learning principle follows Lecoq et al., [DeepInterpolation, Nature Methods (2021)](https://doi.org/10.1038/s41592-021-01285-2). This is an independent PyTorch implementation. Independently authored code is covered by [MIT](LICENSE); method and third-party provenance are recorded in [NOTICE](NOTICE.md) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).

@@ -4,411 +4,77 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-## 最终实验结果
+**TMASR-Net（Temporal-Mean-Anchored Sub-pixel Residual Network）**从邻帧预测中心帧。全分辨率邻帧均值提供初始估计，紧凑网络在 2× 空间到通道重排后学习残差修正；两条路径均排除整幅中心帧，训练不需要干净图像参考。
 
-**[查看已完成实验](results/README.md)** · [实验目录](results/experiments.csv) · [完整最终指标](results/results.csv) · [原生方法比较与幅值分析](docs/external_comparison.md)
+![DeepInterpolation 与 TMASR-Net](results/figure/architecture_comparison.png)
 
-**TMASR-Net（Temporal-Mean-Anchored Sub-pixel Residual Network）**将全分辨率时间均值估计与紧凑亚像素残差修正结合，两条路径均排除中心帧，直接从带噪序列自监督学习，无需干净训练参考。匹配 w30（60 邻帧）时，模型为 **139,204** 参数，复现原版架构 DeepInterpolation 为 **15,704,769** 参数：参数压缩 **112.8 倍**、卷积算术减少 **80.4–83.9 倍**，同一 RTX 5070 Ti 上批量 1 隔离模型前向提速 **3.7–4.2 倍**。三记录 seed 0 经检查点选择后的观测帧验证 PSNR 相对 MSE 训练的 DeepInterpolation 降低均小于 **0.009 dB**。
+残差 U-Net 的编码器宽度为 8/16/32、瓶颈为 64，输出头零初始化。实验使用 Neurofinder 钙成像记录和仿真序列。
 
-公开目录现含 **136 个实验条目、17,117 行标量结果**。原有 16,677 行数值保留，新增 FAST、CellMincer、原生 DeepCAD-RT 比较、既有固定模型两层配对 bootstrap、独立的 CellMincer 输入敏感性及保存幅度的有符号偏差汇总。单种子、多种子、原生输入规则、验证/既往评价覆盖及计时范围分别注明；一个原生验证失稳块明确标记，不纳入稳定质量汇总。
+## 核心结果
 
-[解释报告](docs/technical_report.zh-CN.md)围绕完整框架及匹配对照展开。原生输入比较中 FAST 参数更少、观测帧 PSNR 更高，本项目不主张所有方法中全面领先。模型前向收益与文件处理耗时分开：已测窄窗口流程相对紧凑全分辨率对照没有一致的整流程加速。[事件 ROC 更正](docs/event_roc_correction.md)与有符号幅值分析描述不同的动态终点。
+在匹配的 **w30（60 邻帧）** 条件下，相对复现的原版架构 DeepInterpolation：
 
-![原版 DeepInterpolation 与 TMASR-Net 信息流](results/figure/architecture_comparison.png)
+| 指标 | TMASR-Net 结果 |
+|---|---|
+| 参数量 | **139,204**，原版为 15,704,769，减少 **112.8 倍** |
+| 卷积算术量 | 减少 **80.4–83.9 倍** |
+| 独立模型前向 | 同一 RTX 5070 Ti、batch 1、FP16、channels-last 下提速 **3.7–4.2 倍** |
+| 观测帧验证 PSNR | 三条记录各自降低均小于 **0.009 dB**；seed 0，验证集选模后的结果 |
 
-当前框架图由 OpenAI imagegen 于 2026-10-12 生成、10-17 修订，接口未报告模型版本；本轮原样同步认可图件，不重绘。本轮没有新增训练、推理、测速或 bootstrap。论文全文及完整源数据候选包留在本地；公开文件包含代码、派生标量和解释性框架图，不含原始/重建影像数组或权重。
+以上为匹配条件下的模型级测量。文件处理成本、原生外部方法及其输入条件分别报告。
 
-TMASR-Net 是一个紧凑的 PyTorch 项目，用于实现和研究
-DeepInterpolation 式自监督时间预测中的 U-Net 模型族。模型从目标中心帧两侧的邻近帧
-预测该中心帧，输入中明确排除中心帧。本仓库适用于科学图像序列的架构检查、模型开发、
-训练和推理。
+**[浏览全部已完成实验](results/README.md)** · [实验目录](results/experiments.csv) · [完整标量结果](results/results.csv)
 
-同一个 Python 包还包含冻结的 `paper_evidence_v1` 实验流程，以及 405 项容量研究和后续
-252 项目标函数—计算结构研究的轻量公开证据。仓库不包含下载的记录、预训练权重、
-checkpoint、预测帧或可恢复图像的数组。
-
-## 项目意义
-
-高通量科学成像会持续产生长时间序列，模型容量、显存和设备执行效率可能成为数据处理的
-限制因素。本项目将论文中考察的网络宽度、深度和卷积单元整理为明确、可调用的 PyTorch
-模型族，并将冻结协议、可执行实验流程和公开审计证据放在同一个仓库内。
-
-源码聚焦于三个可复用部分：
-
-- 排除中心帧的时间窗口构造；
-- 使用标准卷积、深度可分离卷积、倒残差和 Ghost 单元的可配置二维 U-Net；
-- 最小训练、断点、清单记录和有序推理链路。
-
-## 模型族
-
-`bf` 表示基础特征宽度，`d` 表示编码器深度。
-
-| 模型标签 | 基础宽度 | 深度 | 计算单元 |
-|---|---:|---:|---|
-| `bf4_d2_standard` | 4 | 2 | 标准双卷积 |
-| `bf4_d3_standard` | 4 | 3 | 标准双卷积 |
-| `bf8_d2_standard` | 8 | 2 | 标准双卷积 |
-| `bf8_d3_standard_full_reference` | 8 | 3 | 标准双卷积 |
-| `bf8_d4_standard` | 8 | 4 | 标准双卷积 |
-| `bf16_d3_standard` | 16 | 3 | 标准双卷积 |
-| `bf8_d3_depthwise` | 8 | 3 | 深度可分离卷积 |
-| `bf8_d3_inverted_residual` | 8 | 3 | 倒残差单元 |
-| `bf8_d3_ghost` | 8 | 3 | Ghost 单元 |
-
-`compact_di` 是 `bf8_d3_standard_full_reference` 的易读别名。历史标签中的
-`full_reference` 仅为模型注册名称，不表示训练使用了干净参考帧。
-
-输入通道数由时间窗口决定。例如，
-`WindowSpec(pre_frame=2, post_frame=2)` 会产生 4 个邻帧输入通道。中心目标帧始终
-不进入输入。
-
-## 项目结构
-
-```text
-TMASR-Net/
-├── examples/
-│   └── quickstart_synthetic.py
-├── configs/
-│   ├── paper_evidence_v1/  # 正式冻结的核心、机制与协议配置
-│   ├── exploratory/        # 非确认性的探索筛选配置
-│   └── splits/             # 公开拆分清单（不含像素）
-├── docs/                   # 技术报告、复现和数据边界
-├── evidence/
-│   ├── capacity_study_v1/  # 405 项训练的轻量证据
-│   └── paper_evidence_v1/  # 252 项训练的轻量证据
-├── scripts/                # 流程、绘图和清单核验脚本
-├── src/deepinterpolation_improve/
-│   ├── config/       # 时间窗口、数据、训练和推理配置
-│   ├── data/         # 时序数据集、窗口处理和合成数据
-│   ├── inference/    # 保持帧顺序的 HDF5 推理
-│   ├── manifest/     # 运行记录和输入兼容性检查
-│   ├── models/       # U-Net 单元、注册表和论文模型族
-│   ├── training/     # 损失函数、训练、断点及恢复
-│   └── experiments/paper_evidence_v1/ # 集成的实验子包
-├── tests/            # 核心功能与实验合同测试
-├── LICENSE
-├── NOTICE.md
-├── THIRD_PARTY_NOTICES.md
-├── README.md
-├── README.zh-CN.md
-└── pyproject.toml
-```
-
-## 环境要求
-
-- Python 3.10 或更高版本
-- PyTorch 2.8 或更高版本
-- NumPy、h5py、tifffile、nibabel 和 tqdm
-
-使用 CUDA 时，应先根据本机 CUDA 环境安装匹配的 PyTorch 版本。具体命令以
-[PyTorch 官方安装页面](https://pytorch.org/get-started/locally/)为准。
+目录共 **136 个实验条目、17,117 行标量结果**，涵盖容量、设计对照、时间窗口、仿真、ROI 分析、原生 FAST/CellMincer/DeepCAD-RT 比较及条件配对 bootstrap。正常完成的对照均保留，包括未改善基线的结果。
 
 ## 安装
 
-Windows PowerShell：
+需要 Python 3.10+ 和 PyTorch 2.8+。按 CPU 或 CUDA 环境安装适合的 PyTorch 后：
 
-```powershell
+```sh
 git clone https://github.com/Bohao-Ding/TMASR-Net.git
 cd TMASR-Net
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+```
+
+PowerShell 使用 `.\.venv\Scripts\Activate.ps1` 激活；Linux/macOS 使用 `source .venv/bin/activate`，然后执行：
+
+```sh
 python -m pip install -e ".[test]"
 ```
 
-Linux 或 macOS：
+为兼容已有代码，Python 分发名保留 `dip-lite-denoising`，导入名为 `deepinterpolation_improve`，实验命令为 `dip-evidence`。
 
-```bash
-git clone https://github.com/Bohao-Ding/TMASR-Net.git
-cd TMASR-Net
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[test]"
-```
-
-## 论文证据实验流程
-
-安装后，`dip-evidence` 与可复用核心使用同一个 Python 包。正式配置独立放在
-`configs/paper_evidence_v1/`，探索筛选配置放在 `configs/exploratory/`。
-
-不依赖本地记录即可检查源码与配置合同，并枚举冻结的核心矩阵：
-
-```powershell
-dip-evidence check
-dip-evidence paper-core --no-path-check
-```
-
-完整本地复跑时，先创建被 Git 忽略的机器路径文件，填写三个 Neurofinder 记录根目录，
-再核验记录与冻结拆分：
-
-```powershell
-Copy-Item configs/paths.example.json configs/paths.local.json
-dip-evidence data-check --paths configs/paths.local.json
-dip-evidence paper-core --paths configs/paths.local.json
-dip-evidence paper-mechanism --paths configs/paths.local.json
-```
-
-后两条命令默认只输出任务计划。核对任务快照后再添加 `--execute`；继续已有本地
-checkpoint 时添加 `--resume`。也可执行完整锁定流程：
-
-```powershell
-python scripts/run_paper_evidence_pipeline.py --paths configs/paths.local.json
-```
-
-无需训练或数据访问即可核验轻量公开证据：
-
-```powershell
-python scripts/build_distribution_manifest.py --check
-```
-
-公开路径派生文件为
-`evidence/paper_evidence_v1/tables/source_mapping.public.csv`。其中机器绝对路径已替换为
-仓库相对路径；该修订以及原私有证据清单的哈希均记录在
-`evidence/distribution_manifest.json`。详见[复现说明](docs/reproduction.md)和
-[完整中文技术报告](docs/technical_report.zh-CN.md)。
-
-## 快速功能复现
-
-列出全部模型标签：
-
-```powershell
-python examples/quickstart_synthetic.py --list-variants
-```
-
-使用 CPU 完成一次单轮训练和推理：
-
-```powershell
-python examples/quickstart_synthetic.py `
-  --variant compact_di `
-  --device cpu `
-  --epochs 1 `
-  --output-dir outputs/quickstart
-```
-
-在 Linux 或 macOS 中，请将 PowerShell 续行符替换为反斜杠，或将命令写在同一行。
-
-该程序会在内存中生成小型钙成像风格序列，加入泊松—高斯噪声，训练指定模型，重新加载
-`best.pt`，随后将有序预测写入 HDF5。程序不会下载数据，也不会计算 PSNR、SSIM、
-推理延迟或论文表格。
-
-预期运行产物如下：
-
-```text
-outputs/quickstart/
-├── predictions.h5
-└── training/
-    ├── best.pt
-    ├── checkpoint.pt
-    ├── loss_history.csv
-    └── manifest.json
-```
-
-这些文件已被 Git 忽略。
-
-## 创建模型
-
-使用论文中注册的模型变体：
+## 创建 TMASR-Net
 
 ```python
-from deepinterpolation_improve.models import create_model_variant
+from deepinterpolation_improve.experiments.paper_evidence_v1.models import create_variant
 
-model = create_model_variant(
-    "bf8_d3_ghost",
-    input_channels=4,
-    output_channels=1,
-)
+model = create_variant("paper_subpixel_b8d3_mse", input_channels=60)
+model.eval()
 ```
 
-使用 `compact_di` 创建紧凑型标准卷积配置：
+输入形状为 `[batch, neighbours, height, width]`，不包含目标帧。w2 使用 `input_channels=4`，参数为 123,076。模型注册标识保留以兼容已有实验；`compact_di` 是另一个全分辨率对照模型。
 
-```python
-model = create_model_variant("compact_di", input_channels=4)
-```
+[Python 使用说明](docs/usage.md)提供数据、训练和推理示例；[复现说明](docs/reproduction.md)介绍历史设计研究和本地数据路径配置。
 
-如果需要自定义宽度、深度或计算单元，可以使用底层 `create_model` 接口：
+## 文档导航
 
-```python
-from deepinterpolation_improve.models import create_model
+| 文档 | 内容 |
+|---|---|
+| [完整结果](results/README.md) | 实验分类、测量定义和完整标量表 |
+| [中文技术说明](docs/technical_report.zh-CN.md) · [English](docs/technical_report.md) | 框架、匹配比较、设计对照与测量范围 |
+| [原生方法比较](docs/external_comparison.md) | 输入条件、条件 bootstrap、CellMincer 敏感性及有符号幅值 |
+| [事件 ROC](docs/event_roc_correction.md) | 修正后的帧索引及事件检测指标 |
+| [Python 使用说明](docs/usage.md) | 模型创建与可复用训练、推理接口 |
+| [复现说明](docs/reproduction.md) | 数据路径与历史冻结研究 |
+| [历史证据](evidence/README.md) | 容量和设计研究的来源表格 |
+| [数据与许可](docs/data_and_licensing.md) | 数据来源、公开范围及第三方条款 |
 
-model = create_model(
-    "unet_single_1024",
-    {
-        "input_channels": 4,
-        "output_channels": 1,
-        "base_features": 12,
-        "depth": 3,
-        "block_type": "standard",
-    },
-)
-```
+## 数据与来源
 
-## 使用 TIFF 序列训练
+原始记录从 [Neurofinder](https://github.com/codeneuro/neurofinder) 获取。本仓库公开代码、派生标量和解释性图示，不分发原始或重建影像数组及训练权重。真实记录 PSNR 对照带噪观测帧；干净参考指标来自仿真。结果分别注明划分、种子、指标及计时条件。
 
-输入 TIFF 应保存为 `[时间, 高度, 宽度]` 序列。
+框架图使用 OpenAI imagegen 生成，并于 2026 年 10 月 17 日修订；接口未提供模型版本。数值结果来自实验记录。
 
-```python
-from pathlib import Path
-
-from deepinterpolation_improve.config import TrainingConfig, WindowSpec
-from deepinterpolation_improve.data import SingleTifDataset
-from deepinterpolation_improve.models import create_model_variant
-from deepinterpolation_improve.training import Trainer
-
-movie_path = Path("path/to/movie.tif")
-window = WindowSpec(pre_frame=2, post_frame=2, pre_post_omission=0)
-
-train_data = SingleTifDataset(
-    movie_path,
-    window=window,
-    start_frame=0,
-    end_frame=799,
-    randomize=True,
-    seed=7,
-)
-validation_data = SingleTifDataset(
-    movie_path,
-    window=window,
-    start_frame=804,
-    end_frame=999,
-    randomize=False,
-)
-
-model = create_model_variant("compact_di", train_data.input_shape[0])
-config = TrainingConfig(
-    output_dir=Path("outputs/my_run"),
-    run_uid="my_run",
-    model_name="compact_di",
-    loss="mean_absolute_error",
-    batch_size=4,
-    epochs=75,
-    learning_rate=1e-3,
-    scheduler_step_size=25,
-    scheduler_gamma=0.5,
-    device="cuda",
-    seed=7,
-)
-
-Trainer(model, train_data, validation_data, config).fit()
-```
-
-训练区间与验证区间应互不重叠，并根据所选时间窗口保留足够的时间净空。不同记录的长度
-和采集条件不同，因此仓库不强制提供统一的数据划分。
-
-## 恢复训练
-
-使用相同的模型和数据配置，并将 `resume_from` 指向已有断点：
-
-```python
-config = TrainingConfig(
-    output_dir=Path("outputs/my_run"),
-    run_uid="my_run",
-    model_name="compact_di",
-    epochs=100,
-    resume_from=Path("outputs/my_run/checkpoint.pt"),
-)
-```
-
-断点会保存模型、优化器、学习率调度器、AMP 缩放器和训练器所需的随机状态。
-
-## 推理
-
-```python
-from pathlib import Path
-
-import torch
-
-from deepinterpolation_improve.inference import InferenceRunner
-from deepinterpolation_improve.models import create_model_variant
-
-model = create_model_variant("compact_di", validation_data.input_shape[0])
-checkpoint = torch.load(
-    "outputs/my_run/best.pt",
-    map_location="cpu",
-    weights_only=False,
-)
-model.load_state_dict(checkpoint["model_state"])
-
-InferenceRunner(
-    model,
-    validation_data,
-    output_file=Path("outputs/my_run/predictions.h5"),
-    batch_size=4,
-    device="cpu",
-    manifest_path=Path("outputs/my_run/manifest.json"),
-).run()
-```
-
-推理默认使用数据集的有序副本，并同时保存预测结果和来源帧编号。清单校验会拒绝时间
-窗口或输入尺寸不兼容的推理配置。
-
-## 支持的数据接口
-
-源码提供以下数据适配器：
-
-- 内存中的 NumPy 数组；
-- 单个或多个 TIFF 序列；
-- 光学成像 HDF5 序列；
-- 电生理二进制数据；
-- Neurofinder 目录结构；
-- NIfTI 格式 fMRI 体数据；
-- 使用 JSON 索引的电影集合；
-- 合成钙成像风格序列。
-
-本仓库不分发原始记录。`evidence/` 仅包含仓库作者生成的聚合、运行级或帧级指标、元数据
-与渲染图。使用外部数据集时，用户仍应自行检查其许可证和引用要求。
-
-## 第三方数据与许可证边界
-
-源码包含面向外部数据的读取接口和下载来源信息，其中包括 Neurofinder。这些接口不分发
-数据，也不改变数据的权利状态。截至 2026 年 8 月 6 日，CodeNeuro 的公开
-Neurofinder 仓库和 datasets 仓库中未注明明确的数据集许可证或数据集 DOI。公开下载
-不应被解释为允许再次发表或再分发记录。使用者应从来源方获取第三方数据，并自行确认
-拟议用途符合来源方条件。
-
-Allen Institute 的 DeepInterpolation 项目受其自身许可证约束，其中包含 MIT License
-未包含的限制。本仓库的 MIT License 只覆盖独立编写的 PyTorch 源码及其文档，不授予
-Allen 源码、Neurofinder 数据或其他第三方材料的权利。具体来源与边界见
-[NOTICE.md](NOTICE.md) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-## 测试
-
-```powershell
-python -m pytest -q
-```
-
-测试会在临时目录中创建数据和输出，覆盖可复用模型族、中心帧排除、数据顺序、断点恢复、
-集成实验模型、严格 state-dict 加载、冻结任务矩阵、路径覆盖与证据分析合同。
-
-## 适用边界
-
-- 自监督训练中的中心目标帧是观测帧，不是干净真值图像。
-- 成功预测中心帧不能单独证明噪声已经被去除、生物信号得到保持或下游分析得到改善。
-- 公开证据可以审计两项冻结的本地研究，但仍不包含训练 checkpoint、原始记录和预测帧。
-- 合成数据快速入口只验证程序能够运行；复现报告指标仍需外部记录并遵循冻结协议。
-- 实际性能和显存占用取决于时间窗口、图像尺寸、批量大小、PyTorch 版本和硬件。
-- `paper_evidence_v1` 的匹配评价片段曾在早期探索中被查看，不能表述为独立的选后测试集。
-
-## 与 DeepInterpolation 的关系
-
-本项目受到以下工作提出的自监督时间预测原理启发：
-
-Lecoq, Jérôme, et al. “Removing Independent Noise in Systems Neuroscience Data
-Using DeepInterpolation.” *Nature Methods*, vol. 18, 2021, pp. 1401–1408.
-[https://doi.org/10.1038/s41592-021-01285-2](https://doi.org/10.1038/s41592-021-01285-2)。
-
-Allen Institute 的原始项目位于
-[AllenInstitute/deepinterpolation](https://github.com/AllenInstitute/deepinterpolation)。
-本仓库不包含旧 TensorFlow 源码。
-
-## 许可证
-
-本仓库中独立编写的 PyTorch 源码采用 [MIT License](LICENSE)。该许可证不覆盖第三方
-软件或数据。方法来源和复用边界见 [NOTICE.md](NOTICE.md) 与
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-当前未创建 Zenodo 归档或仓库 DOI。
-
-## 本地研究与发布职责
-
-本目录保留独立公开仓库历史。完整本地研究工作区由单独的 Git 仓库管理，并使用归并后的研究项目作为开发入口；不要将两个同名包安装到同一 Python 环境。本次保留 51 项公开证据的清单字节，未新增科学结果、未推送。维护上下文见 [MEMORY.md](MEMORY.md)。
+连续序列自监督学习思想源于 Lecoq 等的 [DeepInterpolation，Nature Methods（2021）](https://doi.org/10.1038/s41592-021-01285-2)。本仓库为独立 PyTorch 实现；自主编写代码采用 [MIT](LICENSE)，方法与第三方来源见 [NOTICE](NOTICE.md) 和 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md)。

@@ -1,6 +1,6 @@
 # TMASR-Net: efficient self-supervised sequence reconstruction
 
-Updated 18 October 2026. [All completed experiments](../results/README.md), [experiment catalog](../results/experiments.csv) and [final metrics](../results/results.csv) provide the numerical record. This report explains the principal result; the English manuscript is maintained locally.
+[All completed experiments](../results/README.md), [experiment catalog](../results/experiments.csv) and [final metrics](../results/results.csv) provide the numerical record. This report explains the architecture and principal comparisons.
 
 ## Design and contribution
 
@@ -35,18 +35,16 @@ The [corrected diagnostic](event_roc_correction.md) uses original-frame lookup f
 
 Real-data PSNR uses the observed centre frame's intensity range; clean PSNR refers to synthetic ground truth. Historical evaluation segments were previously inspected. Seed counts and split labels accompany every endpoint. ROI counts and trace variability describe the detected sets and are not measures of detection accuracy.
 
-The 3.7–4.2x DI/TMASR-Net isolated-forward speedup uses RTX 5070 Ti, batch 1, FP16, channels-last, 20 warmup and 100 timed calls, with ratios of three-seed mean median times. Historical five-model design timing remains labelled RTX 4060 Laptop. Corrected w2 sequence processing includes TIFF reads, preprocessing, transfers, forward execution and CPU output consumption: TMASR-Net takes 8.26–9.81 ms/frame across two passes. This diagnostic comparison shows no consistent whole-process TMASR-Net advantage over Full-resolution MSE network. Future-frame acquisition waiting is a separate cost.
+The 3.7–4.2x DI/TMASR-Net isolated-forward speedup uses RTX 5070 Ti, batch 1, FP16, channels-last, 20 warmup and 100 timed calls, with ratios of three-seed mean median times. Historical five-model design timing uses RTX 4060 Laptop. The w2 per-output file-processing timer includes TIFF reads, preprocessing, transfers, forward execution and CPU consumption, but excludes model loading, normalization-statistics fitting and disk-output serialization. TMASR-Net takes 8.26–9.81 ms/frame across two measurement rounds representing cache states, rather than a required two-pass algorithm. It has no consistent advantage over the full-resolution MSE control in that file-processing comparison. Future-frame acquisition waiting is separate.
 
 Conv3d arithmetic includes the temporal kernel. The adapted DeepCAD-RT arm uses spatial-only pooling and temporal-mean output aggregation, with 1,459,585 parameters and 254.6110/242.8005 GFLOPs for the two native shapes. Missing measurements remain blank, and zero placeholders are replaced by actual arithmetic counts.
 
-## Figure and sharing
+## Architecture illustration
 
-The author-selected [architecture schematic](../results/figure/architecture_comparison.png) was restored on 13 October 2026. It was generated and revised with OpenAI imagegen on 12 October 2026; the interface did not report a model version. Labels, dimensions, skips and centre-exclusion paths were checked against the implementation. It explains the model; experimental results remain unchanged.
-
-The new sharing package contains final endpoint tables and explanations. Training histories, interrupted attempts, new configurations/scripts, weights and checksum manifests are retained locally rather than added to this release. Existing source and frozen public evidence remain available in their original repository locations.
+The [architecture schematic](../results/figure/architecture_comparison.png) was generated with OpenAI imagegen on 12 October and revised on 17 October 2026. The interface did not report a model version. It shows the centre-excluded input, full-resolution mean and compact residual path.
 
 ## Completed native comparisons and amplitude follow-up
 
-The public catalog now has 136 experiments and 17,117 scalar rows. The [native comparison report](external_comparison.md) gives all three-record seed-0 evaluation profiles, existing fixed-model paired bootstrap, separately labelled CellMincer sensitivity and signed-amplitude summaries. FAST is smaller and has higher native observed-frame PSNR. These results locate the method without changing the matched-original-DI contribution or implying all-method leadership.
+The public catalog contains 136 experiments and 17,117 scalar rows. The [native comparison report](external_comparison.md) gives all three-record seed-0 evaluation profiles, existing fixed-model paired bootstrap, separately labelled CellMincer sensitivity and signed-amplitude summaries. FAST is smaller and has higher native observed-frame PSNR.
 
-The signed analysis uses saved amplitudes: 30 underlying events at two noise levels, not 60 independent events. Underestimation and overshoot coexist. Native shared-GPU seconds are execution diagnostics. Existing narrow-window file-processing timers exclude model loading, normalization-statistics fitting and disk-output serialization; two rounds describe cache states rather than a two-pass algorithm requirement. The full manuscript, image arrays, ROI traces, weights and full source-data candidate remain local.
+The signed analysis uses saved amplitudes: 30 underlying events at two noise levels, rather than 60 independent events. Underestimation and overshoot coexist. Detailed native input conditions, fixed-model bootstrap and timing scopes are given in the [native comparison report](external_comparison.md).

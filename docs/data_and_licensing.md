@@ -6,9 +6,7 @@
 和图。`LICENSE` 适用于仓库中由项目作者独立创作且未另行声明的材料；它不改变任何第三方
 软件、论文、方法或数据集的权利状态。
 
-公开证据的逐文件哈希、大小、来源协议与修订规则见
-`evidence/distribution_manifest.json`。其中不包含 checkpoint/state-dict、原始图像、预测帧
-或可恢复图像的数组。
+两项历史研究的来源、大小与完整性元数据见 `evidence/distribution_manifest.json`；该清单只覆盖相应历史证据集合。完整的当前实验目录与标量结果见 [results/](../results/README.md)。公开材料不含 checkpoint/state-dict、原始图像、预测帧或可恢复图像数组。
 
 ## Neurofinder
 

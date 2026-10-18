@@ -1,6 +1,6 @@
 # Native comparisons and saved-amplitude diagnostics
 
-Updated 18 October 2026. [Experiment definitions](../results/experiments.csv) and [all scalar endpoints](../results/results.csv) now include the completed seed-0 native comparisons, existing paired bootstrap and post-hoc signed-amplitude summaries. No training, model evaluation or bootstrap rerun was needed for this release.
+[Experiment definitions](../results/experiments.csv) and [all scalar endpoints](../results/results.csv) include the completed seed-0 native comparisons, paired bootstrap and post-hoc signed-amplitude summaries.
 
 TMASR-Net combines a full-resolution temporal-mean estimate with compact sub-pixel residual correction under whole-centre-frame exclusion. Its headline parameter and isolated-forward savings are relative to reproduced DeepInterpolation with matched 60-neighbour inputs. The native comparisons below use the four-neighbour TMASR-Net configuration and each external method's native information rule.
 
@@ -24,7 +24,7 @@ All use seed 0 and the same recording training blocks; losses, sampling and stat
 | CellMincer | 21.0824 | 31.8897 | 12.4831 |
 | DeepCAD-RT | 15.8186 | 28.5600 | 13.4600 |
 
-All twelve evaluation blocks are retained. FAST is smaller and has higher observed-frame PSNR than TMASR-Net here; DeepCAD-RT also scores higher on all three records. CellMincer's direction varies by recording. Input access and block statistics differ, so these profiles do not isolate the effect of information rules or establish clean-signal fidelity. The results locate the framework among related approaches without a claim of being the smallest or best method overall.
+All twelve evaluation blocks are retained. FAST is smaller and has higher observed-frame PSNR than TMASR-Net here; DeepCAD-RT also scores higher on all three records. CellMincer's direction varies by recording. Input access and block statistics differ, so these profiles do not isolate the effect of information rules or establish clean-signal fidelity.
 
 ## Validation coverage and fixed-weight sensitivity
 
@@ -32,7 +32,7 @@ The scalar catalog retains all 24 native method–record–block results. CellMi
 
 The fixed-weight diagnosis identified amplified correlation features at 512 constant-zero pixels. A guard zeroed 34 correlation channels only at those pixels and obtained **21.1524 dB** on the same 187 validation centres. This is published as a distinct post-hoc sensitivity experiment, not a replacement for the native result or evidence that training was repaired. The saved native evaluation result remains 21.0824 dB. Constant-zero pixels in training/evaluation were not audited by this diagnosis.
 
-CellMincer/01.01's earlier preprocessing adaptation is separate: a positive empirical variance floor and an affine-equivalent polynomial time basis made the native preprocessing executable while retaining the network, loss, sampling and training endpoint. Task histories, interruption records, logs and weights are not part of this scalar-results release.
+CellMincer/01.01's earlier preprocessing adaptation is separate: a positive empirical variance floor and an affine-equivalent polynomial time basis made the native preprocessing executable while retaining the network, loss, sampling and training endpoint.
 
 ## Conditional paired bootstrap
 
@@ -69,4 +69,4 @@ The 3.7–4.2-fold acceleration remains the isolated matched-60-neighbour DeepIn
 
 Existing narrow-window file-processing costs remain separate: full-resolution MSE versus TMASR-Net totals are 7.8179/9.8127, 8.6194/8.2644 and 7.8811/8.7353 ms/output. Those timers include TIFF reads, per-output preprocessing, transfers, forward execution and CPU consumption; they exclude model loading, normalization-statistics fitting and output serialization to disk. Two rounds describe cache-filling/reuse benchmarking, not a two-pass network requirement. There is no consistent file-processing speed advantage in this series.
 
-This release contains derived scalar endpoints and explanations. It does not publish manuscript text/PDFs, original or reconstructed image arrays, ROI traces, checkpoints, native training logs, new configuration scripts or checksum manifests. Original Neurofinder recordings remain at their provider; the full local source-data candidate and persistent repository deposit remain separate publication tasks. Stable machine identifiers are retained for historical traceability; presentation uses descriptive model names.
+The public tables contain derived scalar endpoints. Original Neurofinder recordings are obtained from the provider; full per-frame source data, ROI traces and checkpoints are not distributed here. Stable experiment identifiers retain historical traceability, while descriptive model names are used in the presentation.

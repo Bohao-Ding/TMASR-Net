@@ -33,3 +33,8 @@ dist/
 *.npy
 *.npz
 *.log
+
+# Local working notes and execution summaries
+MEMORY.md
+memory.md
+/evidence/paper_evidence_v1/pipeline_summary.json

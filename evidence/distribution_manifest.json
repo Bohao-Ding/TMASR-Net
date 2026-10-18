@@ -215,11 +215,6 @@
       "bytes": 5465
     },
     {
-      "path": "evidence/paper_evidence_v1/pipeline_summary.json",
-      "sha256": "317eeb807e01bc040cc72d0532a93c2e3ded00ea5a2c77bae0bace21dd0719cb",
-      "bytes": 8996
-    },
-    {
       "path": "evidence/paper_evidence_v1/tables/claim_evidence_matrix.csv",
       "sha256": "33c38548dc498c3f436d6799eb0b590cdc49e2e28102054af037e9adc26d3b2d",
       "bytes": 848

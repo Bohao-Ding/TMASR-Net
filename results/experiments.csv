@@ -79,10 +79,10 @@ additional_recording_validation__subpixel_psnr_aligned_b8d3,additional_recording
 attribution__paired_effects,attribution,paired_effects,paired_effects,"Objective, placement, depth and mechanism paired differences",Separate the effect of the loss function from the computation location
 standard_ssim__paper_fullres_b8d3_mse,standard_ssim,paper_fullres_b8d3_mse,paper_fullres_b8d3_mse,"11x11 Gaussian local SSIM, sigma1.5, valid support",Measure standard local structural similarity separately from global gSSIM
 standard_ssim__paper_subpixel_b8d3_mse,standard_ssim,paper_subpixel_b8d3_mse,paper_subpixel_b8d3_mse,"11x11 Gaussian local SSIM, sigma1.5, valid support",Measure standard local structural similarity separately from global gSSIM
-sequence_timing__g4,sequence_timing,TMASR-Net,g4,Sequential TIFF-to-output processing,"Measure full processing cost including I/O, preprocessing and transfers"
-sequence_timing__g2,sequence_timing,Full-resolution MSE network,g2,Sequential TIFF-to-output processing,"Measure full processing cost including I/O, preprocessing and transfers"
-streaming_forward__original_di,streaming_forward,original_di,original_di,Context-dependent streaming model forward,Report the original w30 and deployment w2 operating points
-streaming_forward__g4_w2,streaming_forward,g4_w2,g4_w2,Context-dependent streaming model forward,Report the original w30 and deployment w2 operating points
+sequence_timing__g4,sequence_timing,TMASR-Net,g4,Per-output TIFF-to-CPU processing,"Measure reads, preprocessing, transfers, forward and CPU consumption; excludes model loading, normalization fitting and disk serialization"
+sequence_timing__g2,sequence_timing,Full-resolution MSE network,g2,Per-output TIFF-to-CPU processing,"Measure reads, preprocessing, transfers, forward and CPU consumption; excludes model loading, normalization fitting and disk serialization"
+streaming_forward__original_di,streaming_forward,Original DeepInterpolation (w30),original_di,Context-dependent streaming model forward,Report the original w30 and deployment w2 operating points
+streaming_forward__g4_w2,streaming_forward,TMASR-Net (w2),g4_w2,Context-dependent streaming model forward,Report the original w30 and deployment w2 operating points
 simulation__g4,simulation,TMASR-Net,g4,2x sub-pixel mean-anchored residual model,Measure clean-reference error and transient response under Poisson/Gaussian noise
 simulation__g2,simulation,Full-resolution MSE network,g2,Full-resolution MSE compact control,Measure clean-reference error and transient response under Poisson/Gaussian noise
 simulation__g8,simulation,Factor-4 rearrangement control,g8,4x sub-pixel compact model,Measure clean-reference error and transient response under Poisson/Gaussian noise

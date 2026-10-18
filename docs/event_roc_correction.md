@@ -1,8 +1,6 @@
-# Event ROC correction and current results
+# Event ROC: frame indexing and results
 
-Updated 12 October 2026. This correction replaces the event ROC endpoints in release `4788fc2`. Existing seed-0 simulation checkpoints were re-evaluated in FP32; no training was started. That correction produced a historical catalog of 124 entries and 16,677 scalar rows after adding the threshold, empirical false-positive rate and descriptive bootstrap bounds.
-
-Presentation names were aligned on 18 October 2026; the corrected ROC values are unchanged. The [current catalog](../results/README.md) also includes subsequent native comparisons and saved-amplitude diagnostics.
+This report documents the corrected original-frame lookup used for the published event-detection endpoints. Existing seed-0 simulation checkpoints were evaluated in FP32. The [result catalog](../results/README.md) also contains the complementary signed-amplitude diagnostics.
 
 ## What changed and why
 
@@ -22,15 +20,13 @@ Each noise condition uses signal seed 300, Poisson peak 16 or 32, Gaussian SD 0.
 | Full-resolution MSE network | 32 | 1.000000 | 1.000000–1.000000 | 100.0 | 5.085 |
 | Factor-4 rearrangement control | 16 | 0.997646 | 0.994114–0.999953 | 100.0 | 4.802 |
 | Factor-4 rearrangement control | 32 | 0.999341 | 0.997974–1.000000 | 100.0 | 5.085 |
-| temporal_mean | 16 | 0.998258 | 0.995009–0.999953 | 100.0 | 5.085 |
-| temporal_mean | 32 | 0.999153 | 0.997363–1.000000 | 100.0 | 4.944 |
+| Temporal mean | 16 | 0.998258 | 0.995009–0.999953 | 100.0 | 5.085 |
+| Temporal mean | 32 | 0.999153 | 0.997363–1.000000 | 100.0 | 4.944 |
 
 The full-precision values, thresholds, counts and bootstrap bounds are in [results.csv](../results/results.csv). The 1,000-draw, seed-0 bootstrap resamples diagnostic event/window scores. Its intervals are descriptive: negative windows overlap, the two movies share a signal seed, and event-bearing and non-event cell types differ. They do not measure independent-film or biological replication.
 
 TMASR-Net has AUC 1.000000 at both noise levels, while every arm reaches 100% sensitivity at this threshold. The ROC diagnostic is therefore close to its ceiling even for temporal averaging. It supports event separability in this simulator; amplitude and peak-time errors answer different questions and remain the dynamic-response endpoints. This correction does not establish a new denoising-quality or biological-fidelity advantage.
 
-## Verification and figure
+## Calculation checks
 
-Original-frame window tests cover several prediction start offsets and non-contiguous rows. Corrected event scores equal the independently implemented amplitude-diagnostic values. sklearn rank AUC agrees with saved AUC and curve integration for all eight conditions. Checkpoint and input-configuration identities are unchanged, and all 16,613 unrelated scalar rows match the preceding release.
-
-The [architecture figure](../results/figure/architecture_comparison.png) keeps horizontal model chains compared above/below, removes the four-item footer and redundant prediction cards, uses quieter colors, and separates both prediction-to-loss paths. It is an explanatory image revised with OpenAI imagegen on 12 October 2026; the interface did not expose the image model version. The local manuscript places it on a portrait page.
+Original-frame window tests cover several prediction start offsets and non-contiguous rows. Corrected event scores equal the independently implemented amplitude-diagnostic values. sklearn rank AUC agrees with saved AUC and curve integration for all eight conditions. Checkpoint and input-configuration identities are unchanged.

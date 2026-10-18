@@ -1,4 +1,4 @@
-# Final completed experiment results
+# Experimental results
 
 TMASR-Net, the Temporal-Mean-Anchored Sub-pixel Residual Network, combines centre-excluded sequence self-supervision with a full-resolution temporal mean, compact spatial representation and a zero-initialized residual head. It learns directly from noisy sequences without clean training references. The primary result is retention of measured reconstruction PSNR with substantially fewer parameters and faster model execution than the original DeepInterpolation architecture.
 
@@ -8,9 +8,9 @@ This page shares 136 experiment entries and 17,117 scalar endpoint rows. The cap
 - [Complete final scalar results](results.csv)
 - [Architecture explanation](figure/architecture_comparison.png)
 
-## New results released 18 October 2026
+## Native comparisons and amplitude diagnostics
 
-[Native comparisons and amplitude analysis](../docs/external_comparison.md) document the 12 new experiment entries: four native-input profiles, three method-minus-TMASR-Net bootstrap comparisons, one same-weight CellMincer sensitivity and four signed-amplitude analyses. The CSV includes all 24 native blocks with the one unstable validation block explicitly marked, all 75/150/300-frame bootstrap sensitivities and 24 overall/waveform amplitude summaries. The 16,677 historical numerical rows are unchanged; 440 rows are added. Existing category tables below summarize the historical collection; the linked report covers the new categories.
+[Native comparisons and amplitude analysis](../docs/external_comparison.md) document 12 experiment entries: four native-input profiles, three method-minus-TMASR-Net bootstrap comparisons, one same-weight CellMincer sensitivity and four signed-amplitude analyses. The CSV includes all 24 native blocks with the one unstable validation block explicitly marked, all 75/150/300-frame bootstrap sensitivities and 24 overall/waveform amplitude summaries. Category tables below summarize the historical design studies; the linked report provides the native-method and amplitude comparisons.
 
 The 60-neighbour matched result and four-neighbour native profiles are separate comparisons. FAST uses fewer parameters and has higher native observed-frame scores; native output-frame access/statistical conditions differ. Shared-GPU execution seconds are resource diagnostics, not a new speed ranking. See the report for coverage and exact conditions.
 
@@ -86,7 +86,7 @@ TMASR-Net AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity 
 |---|---|---|---|
 | context_diff_init_w4_psnr_aligned_b8d3 | same inference graph as subpixel_residual_b8d3 at w4; initialisation change only | outer-difference initialisation | mean_psnr_db (dB; val): 01.00/w4=15.86; 01.01/w4=28.71; 03.00/w4=13.3 |
 
-## Deepcad rt baseline
+## Adapted DeepCAD-RT architecture control
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
@@ -149,13 +149,13 @@ TMASR-Net AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity 
 | subpixel_naf_lite_psnr_aligned_b8d3 | same inference graph as subpixel_naf_lite_b8d3 | quality-heavy PSNR | mean_psnr_db (dB; val): 01.00/w2=15.86; 01.01/w2=28.69; 03.00/w2=13.32 |
 | subpixel_psnr_aligned_b8d3 | same inference graph as subpixel_residual_b8d3 | PSNR without inference overhead | mean_psnr_db (dB; val): 01.00/w2=15.86; 01.01/w2=28.69; 03.00/w2=13.32 |
 
-## Original di mse
+## DeepInterpolation trained with MSE
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
 | original_di_unet_mse | same inference graph as original_di_unet_mae; objective change only | objective confound control for the reproduction | mean_psnr_db (dB; val): 01.00/w30=15.86; 01.01/w30=28.72; 03.00/w30=13.37 |
 
-## Original di reproduction
+## Original-architecture DeepInterpolation reproduction
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
@@ -242,19 +242,23 @@ TMASR-Net AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity 
 | paper_fullres_b8d3_mse | 11x11 Gaussian local SSIM, sigma1.5, valid support | Measure standard local structural similarity separately from global gSSIM | standard_local_ssim (dimensionless; val): 01.00/w2=0.7005; 01.01/w2=0.971; 03.00/w2=0.6013 |
 | paper_subpixel_b8d3_mse | 11x11 Gaussian local SSIM, sigma1.5, valid support | Measure standard local structural similarity separately from global gSSIM | standard_local_ssim (dimensionless; val): 01.00/w2=0.7012; 01.01/w2=0.9711; 03.00/w2=0.6008 |
 
-## Complete sequence processing
+## Per-output file processing
+
+The timer includes TIFF reads, per-output preprocessing, transfers, forward execution and CPU consumption; it excludes model loading, normalization-statistics fitting and disk-output serialization.
 
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| TMASR-Net | Sequential TIFF-to-output processing | Measure full processing cost including I/O, preprocessing and transfers | total (ms/frame; sequence processing): 01.00/w2=9.813; 01.01/w2=8.264; 03.00/w2=8.735 |
-| Full-resolution MSE network | Sequential TIFF-to-output processing | Measure full processing cost including I/O, preprocessing and transfers | total (ms/frame; sequence processing): 01.00/w2=7.818; 01.01/w2=8.619; 03.00/w2=7.881 |
+| TMASR-Net | Per-output TIFF-to-CPU processing | Measure per-output processing cost; loading, normalization fitting and disk serialization excluded | total (ms/frame; sequence processing): 01.00/w2=9.813; 01.01/w2=8.264; 03.00/w2=8.735 |
+| Full-resolution MSE network | Per-output TIFF-to-CPU processing | Measure per-output processing cost; loading, normalization fitting and disk serialization excluded | total (ms/frame; sequence processing): 01.00/w2=7.818; 01.01/w2=8.619; 03.00/w2=7.881 |
 
 ## Streaming forward
 
+This single-record diagnostic uses different context lengths (DI w30 versus TMASR-Net w2), with 333 output centres each; it is separate from the matched-w30 speedup.
+
 | Experiment | What changed | Why measured | Final endpoints |
 |---|---|---|---|
-| original_di | Context-dependent streaming model forward | Report the original w30 and deployment w2 operating points |  |
-| g4_w2 | Context-dependent streaming model forward | Report the original w30 and deployment w2 operating points |  |
+| Original DeepInterpolation (w30) | 60-neighbour input | Measure this operating point | forward_ms_per_frame: 6.577 ms/frame |
+| TMASR-Net (w2) | Four-neighbour input | Measure this operating point | forward_ms_per_frame: 1.529 ms/frame |
 
 ## Clean-reference simulation
 
@@ -350,4 +354,4 @@ TMASR-Net AUC is 1.000000 at both noise levels. All arms reach 100% sensitivity 
 
 ![Original DeepInterpolation and TMASR-Net](figure/architecture_comparison.png)
 
-The approved schematic was generated with OpenAI imagegen on 12 October and revised on 17 October 2026; no image-model version was provided. This release copies that image unchanged. Scalar data, comparison scopes and source definitions are documented here and in the [technical report](../docs/technical_report.md). No manuscript PDF, raw/reconstructed pixels or weights are distributed.
+The approved schematic was generated with OpenAI imagegen on 12 October and revised on 17 October 2026; no image-model version was provided. Scalar data, comparison scopes and source definitions are documented here and in the [technical report](../docs/technical_report.md). No manuscript PDF, raw/reconstructed pixels or weights are distributed.

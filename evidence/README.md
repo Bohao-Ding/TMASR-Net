@@ -1,20 +1,11 @@
-# Public evidence package
+# Historical experimental evidence
 
-This directory contains lightweight, repository-authored evidence for two local
-studies. It contains no model weights, Neurofinder pixels, predicted frames or
-recoverable image arrays.
+Source tables and measurements for two completed studies:
 
-- `capacity_study_v1/`: 405 trained runs across three recordings, three windows,
-  nine trained models and five seeds; 135 deterministic temporal-mean records
-  are labelled separately and are not independent trained runs.
-- `paper_evidence_v1/`: 225 locked core runs plus 27 mechanism runs, paired
-  effects, device-specific latency records and Figure 6.
-- `distribution_manifest.json`: SHA-256, byte size, source freeze, public
-  redactions and exclusion rules for every distributed evidence file.
+- `capacity_study_v1/`: 405 trained runs across three recordings, three windows, nine models and five seeds, plus 135 separately labelled deterministic temporal-mean evaluations.
+- `paper_evidence_v1/`: 225 core and 27 mechanism runs, paired effects, temporal means and device-specific latency records. The `Figure6_...` files are the historical computation-placement plot, rather than a figure-number reference to the current manuscript.
+- `distribution_manifest.json`: source, size, integrity and redaction metadata for these two collections. It does not index the whole repository or the newer result catalog. Execution-progress summaries are not distributed.
 
-Run `python scripts/build_distribution_manifest.py --check` from the repository
-root to verify the package. The path table distributed here is explicitly named
-`source_mapping.public.csv`; the private mapping with machine-local absolute
-paths is not included.
+The original private path mapping is replaced by the repository-relative `paper_evidence_v1/tables/source_mapping.public.csv`. These files contain derived metrics, metadata and rendered plots, without model weights or recoverable image arrays.
 
-See `docs/reproduction.md` and `docs/data_and_licensing.md` before reuse.
+Use the [final result catalog](../results/README.md) for all 136 experiments and 17,117 scalar endpoints, including later native comparisons and amplitude analyses. See [reproduction](../docs/reproduction.md) and [data provenance](../docs/data_and_licensing.md) for reuse.
