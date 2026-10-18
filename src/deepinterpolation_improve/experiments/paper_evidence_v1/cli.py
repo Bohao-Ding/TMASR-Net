@@ -257,7 +257,7 @@ def _paper_latency(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="DIP-LiteDenoising evidence workflow")
+    parser = argparse.ArgumentParser(description="TMASR-Net evidence workflow")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("check", help="Run CPU-only code and configuration checks without data")
 

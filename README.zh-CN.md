@@ -1,4 +1,6 @@
-# DIP-LiteDenoising
+# TMASR-Net
+
+基于时间均值锚定与紧凑亚像素残差网络的自监督图像序列降噪与重建，在无需干净参考的条件下兼顾重建质量与计算效率。
 
 [English](README.md) | [中文](README.zh-CN.md)
 
@@ -16,7 +18,7 @@
 
 当前框架图由 OpenAI imagegen 于 2026-10-12 生成、10-17 修订，接口未报告模型版本；本轮原样同步认可图件，不重绘。本轮没有新增训练、推理、测速或 bootstrap。论文全文及完整源数据候选包留在本地；公开文件包含代码、派生标量和解释性框架图，不含原始/重建影像数组或权重。
 
-DIP-LiteDenoising 是一个紧凑的 PyTorch 项目，用于实现和研究
+TMASR-Net 是一个紧凑的 PyTorch 项目，用于实现和研究
 DeepInterpolation 式自监督时间预测中的 U-Net 模型族。模型从目标中心帧两侧的邻近帧
 预测该中心帧，输入中明确排除中心帧。本仓库适用于科学图像序列的架构检查、模型开发、
 训练和推理。
@@ -63,7 +65,7 @@ checkpoint、预测帧或可恢复图像的数组。
 ## 项目结构
 
 ```text
-DIP-LiteDenoising/
+TMASR-Net/
 ├── examples/
 │   └── quickstart_synthetic.py
 ├── configs/
@@ -106,8 +108,8 @@ DIP-LiteDenoising/
 Windows PowerShell：
 
 ```powershell
-git clone https://github.com/Bohao-Ding/DIP-LiteDenoising.git
-cd DIP-LiteDenoising
+git clone https://github.com/Bohao-Ding/TMASR-Net.git
+cd TMASR-Net
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -117,8 +119,8 @@ python -m pip install -e ".[test]"
 Linux 或 macOS：
 
 ```bash
-git clone https://github.com/Bohao-Ding/DIP-LiteDenoising.git
-cd DIP-LiteDenoising
+git clone https://github.com/Bohao-Ding/TMASR-Net.git
+cd TMASR-Net
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip

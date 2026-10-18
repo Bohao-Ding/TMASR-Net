@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dip-lite-denoising"
 version = "0.1.0"
-description = "PyTorch U-Net model family for self-supervised temporal prediction in scientific imaging."
+description = "Self-supervised image-sequence denoising and reconstruction with temporal-mean anchoring and compact sub-pixel residual learning."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-authors = [{name = "DIP-LiteDenoising contributors"}]
+authors = [{name = "TMASR-Net contributors"}]
 dependencies = [
     "torch>=2.8",
     "numpy>=2.0",
@@ -23,7 +23,7 @@ dependencies = [
 test = ["pytest>=8.0"]
 
 [project.urls]
-Repository = "https://github.com/Bohao-Ding/DIP-LiteDenoising"
+Repository = "https://github.com/Bohao-Ding/TMASR-Net"
 
 [project.scripts]
 dip-evidence = "deepinterpolation_improve.experiments.paper_evidence_v1.cli:main"

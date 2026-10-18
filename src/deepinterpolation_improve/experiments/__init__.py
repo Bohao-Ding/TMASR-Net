@@ -1,1 +1,1 @@
-"""Auditable experiment workflows shipped with DIP-LiteDenoising."""
+"""Auditable experiment workflows shipped with TMASR-Net."""

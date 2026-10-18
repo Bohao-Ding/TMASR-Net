@@ -1,6 +1,6 @@
 # Project notice
 
-DIP-LiteDenoising is an independent PyTorch implementation for studying compact
+TMASR-Net is an independent PyTorch implementation for studying compact
 U-Net model families in self-supervised temporal prediction. Its integrated
 `paper_evidence_v1` experiment package is also independently written. This
 repository does not contain or redistribute the legacy TensorFlow source code,

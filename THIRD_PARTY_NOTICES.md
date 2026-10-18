@@ -1,7 +1,7 @@
 # Third-party notices
 
 This file records the intellectual provenance of methods, architecture ideas
-and optional external data interfaces referenced by DIP-LiteDenoising. These
+and optional external data interfaces referenced by TMASR-Net. These
 references do not indicate that third-party source code has been copied into
 this repository.
 

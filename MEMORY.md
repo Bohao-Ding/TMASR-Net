@@ -44,3 +44,9 @@ Public release expands the catalog from 124 experiments/16,677 scalar rows to 13
 Presentation uses model names; old machine identifiers remain for provenance. The currently approved architecture PNG is copied from the editable manuscript workspace, with imagegen provenance dated 12/17 October. Matched-60-neighbour parameter/forward claims remain distinct from native inputs, shared-GPU diagnostics and narrow-window file processing. No training/inference/benchmark/bootstrap or hash checks were run. Existing frozen evidence is unchanged.
 
 The research workspace is now organized into Research, Essay, Submission, Achrived and this independent public repository. Publication uses normal sequential commits on the existing main; the private manuscript and source-data package are not uploaded. Complete per-frame/ROI source-data deposit and a persistent citation remain separate publication work.
+
+## 2026-10-18 Repository renamed to TMASR-Net
+
+The author renamed the existing GitHub repository; its identity and main history are retained. Canonical URL: https://github.com/Bohao-Ding/TMASR-Net. This checkout is now TMASR-Net and origin uses the new URL. README titles, concise project descriptions, clone commands, metadata, notices and CLI help are synchronized. The Python distribution remains dip-lite-denoising, the import namespace remains deepinterpolation_improve, and dip-evidence/model identifiers/checkpoint keys are unchanged. Historical records and copyright attribution keep their original names.
+
+The public catalog remains 136 experiments/17,117 scalar rows with unchanged numerical bytes. This change publishes no manuscript, source-data archive, images, weights or private records. No training, inference, benchmarks, bootstrap reruns, figure generation or hash checks were performed.

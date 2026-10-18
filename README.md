@@ -1,4 +1,6 @@
-# DIP-LiteDenoising
+# TMASR-Net
+
+Self-supervised image-sequence denoising and reconstruction with temporal-mean anchoring and compact sub-pixel residual learning.
 
 [English](README.md) | [中文](README.zh-CN.md)
 
@@ -16,7 +18,7 @@ The [technical explanation](docs/technical_report.md) describes the framework an
 
 The current author-selected schematic was generated with OpenAI imagegen on 12 October and revised on 17 October 2026; its interface did not expose a model version. This release copies the approved schematic without redrawing it. No new training, inference, benchmark or bootstrap was run. The manuscript and its full source-data candidate remain local; public files contain code, derived scalar endpoints and explanatory artwork, with no original/reconstructed image arrays or weights.
 
-DIP-LiteDenoising is a compact PyTorch implementation of the
+TMASR-Net is a compact PyTorch implementation of the
 U-Net model family studied for DeepInterpolation-style self-supervised temporal
 prediction. It predicts an observed centre frame from neighbouring frames while
 excluding the centre frame from the input. The repository is intended for
@@ -72,7 +74,7 @@ channels. The centre frame is always excluded.
 ## Repository structure
 
 ```text
-DIP-LiteDenoising/
+TMASR-Net/
 ├── examples/
 │   └── quickstart_synthetic.py
 ├── configs/
@@ -117,8 +119,8 @@ appropriate command.
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/Bohao-Ding/DIP-LiteDenoising.git
-cd DIP-LiteDenoising
+git clone https://github.com/Bohao-Ding/TMASR-Net.git
+cd TMASR-Net
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -128,8 +130,8 @@ python -m pip install -e ".[test]"
 Linux or macOS:
 
 ```bash
-git clone https://github.com/Bohao-Ding/DIP-LiteDenoising.git
-cd DIP-LiteDenoising
+git clone https://github.com/Bohao-Ding/TMASR-Net.git
+cd TMASR-Net
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
