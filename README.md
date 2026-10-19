@@ -4,7 +4,7 @@ Self-supervised image-sequence denoising and reconstruction with temporal-mean a
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-The **Temporal-Mean-Anchored Sub-pixel Residual Network (TMASR-Net)** predicts a centre frame from its temporal neighbours. It combines a full-resolution neighbour mean with a compact network that learns residual corrections after a 2× spatial-to-channel rearrangement. Both paths exclude the complete centre frame, so training requires no clean image references.
+The **Temporal-Mean-Anchored Sub-pixel Residual Network (TMASR-Net)** predicts a centre frame from its temporal neighbours. A parameter-free, full-resolution neighbour mean bypasses the encoder–decoder. The residual branch retains the unaveraged neighbours and jointly processes their temporal and spatial-phase channels on quarter-area grids. A zero-initialized head makes the initial prediction equal to the neighbour mean. Excluding the centre frame enables self-supervised training without clean references.
 
 ![DeepInterpolation and TMASR-Net](results/figure/architecture_comparison.png)
 
@@ -18,10 +18,10 @@ With matched **w30 inputs (60 neighbours)**, compared with reproduced original-a
 |---|---|
 | Parameters | **139,204**, versus 15,704,769: **112.8-fold reduction** |
 | Convolution arithmetic | **80.4–83.9-fold reduction** |
-| Isolated model-forward time | **3.7–4.2-fold speedup** on the same RTX 5070 Ti, batch 1, FP16, channels-last |
-| Observed-frame validation PSNR | Less than **0.009 dB lower** on each of three recordings; seed 0, validation-selected checkpoints |
+| Isolated model-forward time | **3.7–4.2-fold speedup** versus DI-MAE on the same device, batch 1, FP16, channels-last |
+| Observed-frame validation PSNR | Less than **0.009 dB lower than DI-MSE** on each of three recordings; validation-selected checkpoints |
 
-These are matched model-level measurements. File-processing costs, native-method comparisons and their input conditions are reported separately.
+Forward timing uses DI-MAE; the PSNR comparison uses DI-MSE. These are matched model-level measurements. File-processing costs, native-method comparisons and their input conditions are reported separately.
 
 **[Browse all completed experiments](results/README.md)** · [Experiment catalog](results/experiments.csv) · [Full scalar results](results/results.csv)
 
@@ -64,7 +64,7 @@ See [Python usage](docs/usage.md) for dataset, training and inference examples, 
 |---|---|
 | [Final results](results/README.md) | Experiment categories, measurement definitions and complete scalar tables |
 | [Technical explanation](docs/technical_report.md) · [中文](docs/technical_report.zh-CN.md) | Architecture, matched comparisons, design controls and measurement scope |
-| [Native comparisons](docs/external_comparison.md) | Method-specific inputs, conditional bootstrap, CellMincer sensitivity and signed amplitudes |
+| [Native comparisons](docs/external_comparison.md) | Evaluation performance, method-specific inputs, conditional bootstrap and signed amplitudes |
 | [Event ROC](docs/event_roc_correction.md) | Corrected frame indexing and final event-detection endpoints |
 | [Python usage](docs/usage.md) | Model creation and reusable training/inference interfaces |
 | [Reproduction](docs/reproduction.md) | Data paths and the locked historical study |

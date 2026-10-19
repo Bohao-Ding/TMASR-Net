@@ -4,7 +4,7 @@
 
 [English](README.md) | [中文](README.zh-CN.md)
 
-**TMASR-Net（Temporal-Mean-Anchored Sub-pixel Residual Network）**从邻帧预测中心帧。全分辨率邻帧均值提供初始估计，紧凑网络在 2× 空间到通道重排后学习残差修正；两条路径均排除整幅中心帧，训练不需要干净图像参考。
+**TMASR-Net（Temporal-Mean-Anchored Sub-pixel Residual Network）**从邻帧预测中心帧。无参数的全分辨率邻帧均值绕过编码器—解码器；残差分支保留未平均的邻帧，在面积缩至四分之一的网格上联合处理时间与空间相位通道。零初始化输出头使初始预测等于邻帧均值。通过排除中心帧，实现无需干净参考的自监督训练。
 
 ![DeepInterpolation 与 TMASR-Net](results/figure/architecture_comparison.png)
 
@@ -18,10 +18,10 @@
 |---|---|
 | 参数量 | **139,204**，原版为 15,704,769，减少 **112.8 倍** |
 | 卷积算术量 | 减少 **80.4–83.9 倍** |
-| 独立模型前向 | 同一 RTX 5070 Ti、batch 1、FP16、channels-last 下提速 **3.7–4.2 倍** |
-| 观测帧验证 PSNR | 三条记录各自降低均小于 **0.009 dB**；seed 0，验证集选模后的结果 |
+| 独立模型前向 | 相对 DI-MAE，同一设备、batch 1、FP16、channels-last 下提速 **3.7–4.2 倍** |
+| 观测帧验证 PSNR | 相对 DI-MSE，三条记录各自降低均小于 **0.009 dB**；验证集选模后的结果 |
 
-以上为匹配条件下的模型级测量。文件处理成本、原生外部方法及其输入条件分别报告。
+前向计时使用 DI-MAE 对照，PSNR 使用 DI-MSE 对照。以上为匹配条件下的模型级测量。文件处理成本、原生外部方法及其输入条件分别报告。
 
 **[浏览全部已完成实验](results/README.md)** · [实验目录](results/experiments.csv) · [完整标量结果](results/results.csv)
 
@@ -64,7 +64,7 @@ model.eval()
 |---|---|
 | [完整结果](results/README.md) | 实验分类、测量定义和完整标量表 |
 | [中文技术说明](docs/technical_report.zh-CN.md) · [English](docs/technical_report.md) | 框架、匹配比较、设计对照与测量范围 |
-| [原生方法比较](docs/external_comparison.md) | 输入条件、条件 bootstrap、CellMincer 敏感性及有符号幅值 |
+| [原生方法比较](docs/external_comparison.md) | 评估性能、输入条件、条件 bootstrap 及有符号幅值 |
 | [事件 ROC](docs/event_roc_correction.md) | 修正后的帧索引及事件检测指标 |
 | [Python 使用说明](docs/usage.md) | 模型创建与可复用训练、推理接口 |
 | [复现说明](docs/reproduction.md) | 数据路径与历史冻结研究 |

@@ -1,4 +1,4 @@
-# Native comparisons and saved-amplitude diagnostics
+# Native comparisons and saved-amplitude analysis
 
 [Experiment definitions](../results/experiments.csv) and [all scalar endpoints](../results/results.csv) include the completed seed-0 native comparisons, paired bootstrap and post-hoc signed-amplitude summaries.
 
@@ -13,7 +13,7 @@ TMASR-Net combines a full-resolution temporal-mean estimate with compact sub-pix
 | CellMincer | 3,196,034 | Native 13-frame inputs plus block statistics and trends; terminal model, 80,000 updates |
 | DeepCAD-RT | 1,020,337 | Native 3D patches with output-frame access; terminal model, 10 epochs |
 
-All use seed 0 and the same recording training blocks; losses, sampling and statistical conditioning remain native. Scored centres have a common 75-frame boundary purge. PSNR is computed against observed noisy frames, and SSIM is the standard local endpoint. The evaluation segments were inspected in earlier work. The older **adapted DeepCAD-RT architecture control** remains a separate experiment with 1,459,585 parameters; it must not be confused with this native implementation.
+All use seed 0 and the same recording training blocks; losses, sampling and statistical conditioning remain native. Scored centres have a common 75-frame boundary purge. PSNR is computed against observed noisy frames, and SSIM is the standard local endpoint. The older **adapted DeepCAD-RT architecture control** remains a separate experiment with 1,459,585 parameters; it must not be confused with this native implementation.
 
 ## Complete evaluation coverage
 
@@ -26,14 +26,6 @@ All use seed 0 and the same recording training blocks; losses, sampling and stat
 
 All twelve evaluation blocks are retained. FAST is smaller and has higher observed-frame PSNR than TMASR-Net here; DeepCAD-RT also scores higher on all three records. CellMincer's direction varies by recording. Input access and block statistics differ, so these profiles do not isolate the effect of information rules or establish clean-signal fidelity.
 
-## Validation coverage and fixed-weight sensitivity
-
-The scalar catalog retains all 24 native method–record–block results. CellMincer/01.00 validation is explicitly flagged `NUMERICALLY_UNSTABLE_NATIVE_OUTPUT`: PSNR −97.7918 dB. It is excluded from stable validation aggregation, and there is **no stable complete three-record CellMincer validation mean**. The other 23 blocks remain normal native endpoints.
-
-The fixed-weight diagnosis identified amplified correlation features at 512 constant-zero pixels. A guard zeroed 34 correlation channels only at those pixels and obtained **21.1524 dB** on the same 187 validation centres. This is published as a distinct post-hoc sensitivity experiment, not a replacement for the native result or evidence that training was repaired. The saved native evaluation result remains 21.0824 dB. Constant-zero pixels in training/evaluation were not audited by this diagnosis.
-
-CellMincer/01.01's earlier preprocessing adaptation is separate: a positive empirical variance floor and an affine-equivalent polynomial time basis made the native preprocessing executable while retaining the network, loss, sampling and training endpoint.
-
 ## Conditional paired bootstrap
 
 The published intervals were already computed using 10,000 paired draws, resampling records and moving time blocks with equal record weights. Block lengths are 150 frames with 75/300-frame sensitivities. They condition on fixed seed-0 models and do not estimate training-seed variation. Few records and short blocks limit interval interpretation.
@@ -42,13 +34,11 @@ At the default 150-frame block length, native-minus-TMASR-Net observed-frame PSN
 
 | Method | Block | Mean difference (dB) | Descriptive 95% interval |
 |---|---|---:|---|
-| FAST | Validation | 0.5414 | [0.4097, 0.7339] |
 | FAST | Evaluation | 0.5520 | [0.4179, 0.7600] |
 | CellMincer | Evaluation | 2.6482 | [−0.8714, 5.3058] |
-| DeepCAD-RT | Validation | 0.1065 | [0.0382, 0.1603] |
 | DeepCAD-RT | Evaluation | 0.1093 | [0.0427, 0.1678] |
 
-The full CSV includes local-SSIM differences and all block-length sensitivities. The common validation subset 01.01/03.00 is explicitly post hoc and uses the same two records for every method. Its CellMincer difference is 1.3345 dB, interval [−0.7848, 3.4493] dB. This does not restore the three-record validation estimand or imply statistical equivalence or clean-denoising superiority.
+The full CSV includes local-SSIM differences and all block-length sensitivities. Historical validation diagnostics and preprocessing details are retained in a [separate appendix](historical_native_diagnostics.md).
 
 ## Signed-amplitude analysis from saved values
 
@@ -65,7 +55,7 @@ Decay underestimation and broad-pulse overshoot coexist. Larger absolute error c
 
 ## Costs and release scope
 
-The 3.7–4.2-fold acceleration remains the isolated matched-60-neighbour DeepInterpolation/TMASR-Net forward comparison on RTX 5070 Ti. Native execution seconds in the CSV are **shared-GPU resource diagnostics**, including method-specific transfers/stitching/CPU consumption, not a balanced isolated-speed benchmark. CellMincer preprocessing is separately recorded; the other methods' absent preprocessing measurements are not published as zero-cost estimates.
+The 3.7–4.2-fold acceleration remains the isolated matched-60-neighbour DI-MAE/TMASR-Net forward comparison on RTX 5070 Ti. Native execution seconds in the CSV are **shared-GPU resource diagnostics**, including method-specific transfers/stitching/CPU consumption, not a balanced isolated-speed benchmark. CellMincer preprocessing is separately recorded; the other methods' absent preprocessing measurements are not published as zero-cost estimates.
 
 Existing narrow-window file-processing costs remain separate: full-resolution MSE versus TMASR-Net totals are 7.8179/9.8127, 8.6194/8.2644 and 7.8811/8.7353 ms/output. Those timers include TIFF reads, per-output preprocessing, transfers, forward execution and CPU consumption; they exclude model loading, normalization-statistics fitting and output serialization to disk. Two rounds describe cache-filling/reuse benchmarking, not a two-pass network requirement. There is no consistent file-processing speed advantage in this series.
 

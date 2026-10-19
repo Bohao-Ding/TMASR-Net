@@ -11,7 +11,7 @@ model.eval()
 
 The input is `[batch, neighbours, height, width]`, with the complete target frame excluded. The output is `[batch, 1, height, width]`. The 60-neighbour configuration has 139,204 parameters; four neighbours give 123,076. The registry string is retained for compatibility with recorded experiments. Creating a model does not load trained weights.
 
-`compact_di` and the `bf*_d*_...` variants below are full-resolution architectural controls. They do not create the mean-anchored sub-pixel TMASR-Net. The TIFF examples illustrate the reusable dataset, trainer and inference interfaces; they are not a reproduction of every published experiment.
+`compact_di` and the `bf*_d*_...` variants below are full-resolution architectural controls. They do not create the mean-anchored sub-pixel TMASR-Net. The TIFF examples use TMASR-Net with the reusable dataset, trainer and inference interfaces; they are not a reproduction of every published experiment.
 
 ## Other registered U-Net controls
 
@@ -60,7 +60,7 @@ from pathlib import Path
 
 from deepinterpolation_improve.config import TrainingConfig, WindowSpec
 from deepinterpolation_improve.data import SingleTifDataset
-from deepinterpolation_improve.models import create_model_variant
+from deepinterpolation_improve.experiments.paper_evidence_v1.models import create_variant
 from deepinterpolation_improve.training import Trainer
 
 movie_path = Path("path/to/movie.tif")
@@ -82,12 +82,12 @@ validation_data = SingleTifDataset(
     randomize=False,
 )
 
-model = create_model_variant("compact_di", train_data.input_shape[0])
+model = create_variant("paper_subpixel_b8d3_mse", train_data.input_shape[0])
 config = TrainingConfig(
     output_dir=Path("outputs/my_run"),
     run_uid="my_run",
-    model_name="compact_di",
-    loss="mean_absolute_error",
+    model_name="paper_subpixel_b8d3_mse",
+    loss="mean_squared_error",
     batch_size=4,
     epochs=75,
     learning_rate=1e-3,
@@ -110,10 +110,10 @@ Create the same model and dataset configuration, then point `resume_from` to a
 checkpoint:
 
 ```python
-config = TrainingConfig(
-    output_dir=Path("outputs/my_run"),
-    run_uid="my_run",
-    model_name="compact_di",
+from dataclasses import replace
+
+config = replace(
+    config,
     epochs=100,
     resume_from=Path("outputs/my_run/checkpoint.pt"),
 )
@@ -130,9 +130,9 @@ from pathlib import Path
 import torch
 
 from deepinterpolation_improve.inference import InferenceRunner
-from deepinterpolation_improve.models import create_model_variant
+from deepinterpolation_improve.experiments.paper_evidence_v1.models import create_variant
 
-model = create_model_variant("compact_di", validation_data.input_shape[0])
+model = create_variant("paper_subpixel_b8d3_mse", validation_data.input_shape[0])
 checkpoint = torch.load(
     "outputs/my_run/best.pt",
     map_location="cpu",

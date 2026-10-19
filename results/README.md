@@ -10,13 +10,13 @@ This page shares 136 experiment entries and 17,117 scalar endpoint rows. The cap
 
 ## Native comparisons and amplitude diagnostics
 
-[Native comparisons and amplitude analysis](../docs/external_comparison.md) document 12 experiment entries: four native-input profiles, three method-minus-TMASR-Net bootstrap comparisons, one same-weight CellMincer sensitivity and four signed-amplitude analyses. The CSV includes all 24 native blocks with the one unstable validation block explicitly marked, all 75/150/300-frame bootstrap sensitivities and 24 overall/waveform amplitude summaries. Category tables below summarize the historical design studies; the linked report provides the native-method and amplitude comparisons.
+[Native comparisons and amplitude analysis](../docs/external_comparison.md) document 12 experiment entries: four native-input profiles, three method-minus-TMASR-Net bootstrap comparisons, one same-weight CellMincer sensitivity and four signed-amplitude analyses. Current performance comparisons use the twelve common evaluation blocks. The CSV additionally preserves historical validation blocks, sensitivity experiments, all 75/150/300-frame bootstrap sensitivities and 24 overall/waveform amplitude summaries; diagnostic context is in the [historical appendix](../docs/historical_native_diagnostics.md). Category tables below summarize the historical design studies; the linked report provides the native-method and amplitude comparisons.
 
 The 60-neighbour matched result and four-neighbour native profiles are separate comparisons. FAST uses fewer parameters and has higher native observed-frame scores; native output-frame access/statistical conditions differ. Shared-GPU execution seconds are resource diagnostics, not a new speed ranking. See the report for coverage and exact conditions.
 
 ## Core matched comparison
 
-At w30 (60 excluded-centre context frames), TMASR-Net has **139,204** parameters versus **15,704,769** for the original-architecture DI reproduction: **112.8x fewer parameters**. Convolution-only arithmetic is **80.4--83.9x lower**. RTX 5070 Ti batch-1 isolated forward measurements give **3.7--4.2x speedup** (FP16, channels-last, warmup20, repeats100; ratio of three-seed mean median times).
+At w30 (60 excluded-centre context frames), TMASR-Net has **139,204** parameters versus **15,704,769** for the original-architecture DI reproduction: **112.8x fewer parameters**. Convolution-only arithmetic is **80.4--83.9x lower**. RTX 5070 Ti batch-1 isolated forward measurements against DI-MAE give **3.7--4.2x speedup** (FP16, channels-last, warmup20, repeats100; ratio of three-seed mean median times).
 
 | Recording | DI MAE | DI MSE | TMASR-Net (MSE) | TMASR-Net minus DI-MSE |
 |---|---:|---:|---:|---:|
@@ -28,7 +28,7 @@ Values are seed-0 validation PSNR (dB), after 75 epochs and objective-specific v
 
 ## Model names and provenance
 
-Presentation uses descriptive names: TMASR-Net, full-resolution MAE/MSE networks, sub-pixel MAE network, deeper full-resolution MSE network and factor-4 rearrangement control. Stable registry strings and CSV experiment identifiers preserve historical provenance. Mean anchoring, rearrangement and residual learning are design foundations; their integration and measured sequence-reconstruction cost/quality are the framework contribution.
+Presentation uses descriptive names: TMASR-Net, full-resolution MAE/MSE networks, sub-pixel MAE network, deeper full-resolution MSE network and factor-4 rearrangement control. Stable registry strings and CSV experiment identifiers preserve historical provenance. The architecture coordinates a full-resolution mean bypass, joint processing of unaveraged temporal/spatial-phase channels on quarter-area grids, and initialization to the mean. Averaging, rearrangement and residual learning are its design foundations.
 
 ## Reading the result table
 
