@@ -1,0 +1,24 @@
+{
+  "frozen_at": "2026-11-29T14:09:27.8859492+09:00",
+  "previous_protocol": "confirmation_freeze.json",
+  "trained_methods": [
+    "Sym12",
+    "Past12"
+  ],
+  "candidate": "Past12+current",
+  "unchanged_inputs": "symmetric and past-only twelve, same target training/validation, sigma 3",
+  "analyses": [
+    "frozen isolated windows",
+    "fixed 100-ms non-isolated bins",
+    "same-frame Gaussian control",
+    "31 label-time shifts"
+  ],
+  "assets": [
+    "cdfbfdce-dce3-48c9-8122-375e4ff5489c",
+    "df23706e-ccf7-4924-be8c-0b70369a0983",
+    "de730949-dd2b-44d5-b6c8-0f433f61609b",
+    "06b9bf86-d9ac-458b-b3cd-b703242272ef",
+    "a129dc76-f6ec-43dc-9c2b-927641330fe0",
+    "2c92715a-9db2-4771-993b-ca2b98e86333"
+  ]
+}

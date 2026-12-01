@@ -71,6 +71,7 @@ train_data = SingleTifDataset(
     window=window,
     start_frame=0,
     end_frame=799,
+    normalization_frames=slice(0, 800),
     randomize=True,
     seed=7,
 )
@@ -80,6 +81,7 @@ validation_data = SingleTifDataset(
     start_frame=804,
     end_frame=999,
     randomize=False,
+    **train_data.normalization_dict(),
 )
 
 model = create_variant("paper_subpixel_b8d3_mse", train_data.input_shape[0])
@@ -100,9 +102,10 @@ config = TrainingConfig(
 Trainer(model, train_data, validation_data, config).fit()
 ```
 
-Choose non-overlapping train and validation intervals with enough temporal
-clearance for the selected window. The repository does not impose a universal
-split because recording length and acquisition conditions vary.
+The inclusive centre bounds above leave enough room for disjoint input
+windows. The normalization slice uses half-open Python indexing and draws
+its first 800 frames from training only. Validation reuses those statistics.
+Choose a separate source interval to report independent test scores.
 
 ## Resuming training
 
@@ -151,8 +154,13 @@ InferenceRunner(
 ```
 
 Inference uses an ordered copy of the dataset by default and stores both
-predictions and source frame indices. Manifest validation rejects incompatible
-window or input-shape settings.
+predictions and source frame indices. The data retain the model's units. For a
+normalized single movie, the `data` attributes include the mean and standard
+deviation used for normalization. For JSON-indexed collections, pair
+`recording_id` with `frame_index` to identify a source frame. The per-row
+`normalization_mean` and `normalization_std` map estimates back to source
+units as `prediction * std + mean`. Manifest validation checks the window
+and input shape.
 
 ## Supported data adapters
 

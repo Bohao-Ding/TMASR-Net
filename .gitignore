@@ -19,6 +19,7 @@ dist/
 /checkpoints/
 /artifacts/
 /configs/paths.local.json
+/.external_methods/
 
 *.pt
 *.pth
@@ -26,6 +27,7 @@ dist/
 *.onnx
 *.h5
 *.hdf5
+*.nwb
 *.tif
 *.tiff
 *.dat

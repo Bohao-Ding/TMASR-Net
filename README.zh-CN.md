@@ -67,6 +67,7 @@ model.eval()
 | [原生方法比较](docs/external_comparison.md) | 评估性能、输入条件、条件 bootstrap 及有符号幅值 |
 | [事件 ROC](docs/event_roc_correction.md) | 修正后的帧索引及事件检测指标 |
 | [Python 使用说明](docs/usage.md) | 模型创建与可复用训练、推理接口 |
+| [钙成像实验复现](docs/calcium_imaging_reproduction.md) | 独立光学评分区间、因果窗口对照、冻结动物队列及 DeepCAD-RT 比较 |
 | [复现说明](docs/reproduction.md) | 数据路径与历史冻结研究 |
 | [历史证据](evidence/README.md) | 容量和设计研究的来源表格 |
 | [数据与许可](docs/data_and_licensing.md) | 数据来源、公开范围及第三方条款 |

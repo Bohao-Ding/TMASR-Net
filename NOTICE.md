@@ -23,6 +23,8 @@ this repository unless a file states otherwise. It does not grant rights to
 any third-party software, methods, publications or datasets. In particular,
 Neurofinder recordings are not distributed here. Public evidence contains only
 metrics, metadata and rendered figures; checkpoints, pixels and recoverable
-image arrays are excluded. Users must obtain third-party data from the provider
-and comply with the provider's terms. See `THIRD_PARTY_NOTICES.md` and
-`docs/data_and_licensing.md` for method, architecture and dataset provenance.
+image arrays are excluded. The later calcium imaging workflows also use
+separately obtained recordings and upstream implementations. Users must obtain
+third-party data from the provider and comply with the provider's terms. See
+`THIRD_PARTY_NOTICES.md` and `docs/data_and_licensing.md` for method, architecture
+and dataset provenance.

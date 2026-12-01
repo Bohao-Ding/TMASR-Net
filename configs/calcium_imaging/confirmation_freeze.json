@@ -1,0 +1,33 @@
+{
+  "frozen_at": "2026-11-29T13:45:38.0572006+09:00",
+  "trained_methods": [
+    "Sym12",
+    "Past12"
+  ],
+  "strict_comparison": "Past12 vs Sym12, twelve distinct inputs, equal maximum absolute lag and training",
+  "deployment_candidate": "Past12+current",
+  "raw_baseline": "Raw",
+  "legacy_weights_scope": "development diagnostic",
+  "endpoints": [
+    "baseline_dff",
+    "post_dff",
+    "contrast_dff",
+    "quiet_response_sd_dff",
+    "quiet_frame_noise_dff",
+    "auroc",
+    "future_swap",
+    "acquisition_wait",
+    "host_to_host_latency"
+  ],
+  "development_animals": 9,
+  "assets": [
+    "837831ee-d586-40ff-9421-f8525740863a",
+    "18a1a978-772c-4716-a134-74f970642f05",
+    "67fbccb5-0ee7-4208-a8d7-5b649d5260f9",
+    "a8beb59e-584b-4879-be9c-03fb1c5de9d7",
+    "ca3d55a5-0589-48b4-85a0-f95aa812ef3a",
+    "7062eb31-9ab0-4f26-80da-1ca752693e32"
+  ],
+  "decision": "Past12 improves development baseline and early response versus Sym12. Past6 worsens early response. The fixed current-frame correction reduces per-animal absolute baseline and post error versus raw but raises high-frequency quiet variability compared with Past12.",
+  "adaptation": "each animal early unlabeled train/val; latter half scores only"
+}

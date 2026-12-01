@@ -26,6 +26,7 @@ class ArrayTemporalDataset(Dataset):
         normalize: bool = True,
         mean: float | None = None,
         std: float | None = None,
+        normalization_frames: slice | None = None,
     ):
         if data.ndim != 3:
             raise ValueError("ArrayTemporalDataset expects data shaped [time, height, width].")
@@ -44,7 +45,11 @@ class ArrayTemporalDataset(Dataset):
             randomize=self.randomize,
             seed=seed,
         )
-        local_data = self.data[: min(self.data.shape[0], 1000)].astype(np.float32)
+        if mean is None or std is None:
+            calibration = slice(0, 1000) if normalization_frames is None else normalization_frames
+            local_data = self.data[calibration].astype(np.float32)
+            if local_data.size == 0:
+                raise ValueError("Normalization requires at least one source frame")
         self.local_mean = float(np.mean(local_data) if mean is None else mean)
         local_std = float(np.std(local_data) if std is None else std)
         self.local_std = local_std if local_std > 0 else 1.0
@@ -221,17 +226,29 @@ class MovieJSONDataset(Dataset):
             self.frame_data_location = json.load(handle)
         self.records: list[dict[str, Any]] = []
         self._frame_shape: tuple[int, int] | None = None
+        filenames = tuple(candidate_filenames)
+        offsets = input_offsets(window)
+        earliest = min(0, *offsets)
+        latest = max(0, *offsets)
         for lims_id, record in self.frame_data_location.items():
-            movie_path = self._resolve_movie_path(Path(record["path"]), candidate_filenames)
+            movie_path = self._resolve_movie_path(Path(record["path"]), filenames)
+            with h5py.File(movie_path, "r") as handle:
+                total_frames, *frame_shape = handle[self.dataset_key].shape
+            if len(frame_shape) != 2:
+                raise ValueError(f"Recording {lims_id} must contain two-dimensional frames")
             if self._frame_shape is None:
-                with h5py.File(movie_path, "r") as handle:
-                    self._frame_shape = tuple(handle[self.dataset_key].shape[1:3])
+                self._frame_shape = tuple(frame_shape)
+            elif tuple(frame_shape) != self._frame_shape:
+                raise ValueError(f"Recording {lims_id} has a different frame shape")
             for frame in record["frames"]:
+                frame = int(frame)
+                if frame + earliest < 0 or frame + latest >= total_frames:
+                    raise ValueError(f"Frame {frame} and its neighbours must be within recording {lims_id}")
                 self.records.append(
                     {
                         "lims_id": lims_id,
                         "movie_path": movie_path,
-                        "frame": int(frame),
+                        "frame": frame,
                         "mean": float(record["mean"]),
                         "std": float(record["std"]) or 1.0,
                     }
@@ -286,4 +303,7 @@ class MovieJSONDataset(Dataset):
             "input": torch.from_numpy(frames),
             "target": torch.from_numpy(target),
             "frame_index": record["frame"],
+            "recording_id": record["lims_id"],
+            "normalization_mean": record["mean"],
+            "normalization_std": record["std"],
         }

@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8.0"]
+calcium = ["filelock", "opencv-python", "pandas", "psutil", "PyYAML", "requests", "scipy"]
 
 [project.urls]
 Repository = "https://github.com/Bohao-Ding/TMASR-Net"

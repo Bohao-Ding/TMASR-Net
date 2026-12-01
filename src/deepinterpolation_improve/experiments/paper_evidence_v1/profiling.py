@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import statistics
 import time
 from typing import Any
@@ -17,7 +18,7 @@ def parameter_count(model: nn.Module) -> int:
 
 def conv_profile(
     model: nn.Module,
-    input_shape: tuple[int, int, int],
+    input_shape: tuple[int, ...],
     device: str | torch.device = "cpu",
 ) -> dict[str, int | float]:
     """Profile convolution MACs/FLOPs for one batch element.
@@ -32,15 +33,13 @@ def conv_profile(
     totals = {"macs": 0, "activation_elements": 0}
     handles = []
 
-    def hook(module: nn.Conv2d, _inputs, output: torch.Tensor) -> None:
-        batch, out_channels, out_height, out_width = output.shape
-        kernel_height, kernel_width = module.kernel_size
-        per_output = (module.in_channels // module.groups) * kernel_height * kernel_width
-        totals["macs"] += int(batch * out_channels * out_height * out_width * per_output)
+    def hook(module: nn.Conv2d | nn.Conv3d, _inputs, output: torch.Tensor) -> None:
+        per_output = (module.in_channels // module.groups) * math.prod(module.kernel_size)
+        totals["macs"] += int(output.numel() * per_output)
         totals["activation_elements"] += int(output.numel())
 
     for module in model.modules():
-        if isinstance(module, nn.Conv2d):
+        if isinstance(module, (nn.Conv2d, nn.Conv3d)):
             handles.append(module.register_forward_hook(hook))
     try:
         with torch.inference_mode():
@@ -57,7 +56,11 @@ def conv_profile(
     }
 
 
-def inference_copy(model: nn.Module) -> nn.Module:
+def inference_copy(model: nn.Module, *, fold_subpixel: bool = False) -> nn.Module:
+    if fold_subpixel:
+        from .subpixel_deployment import SubpixelDeployment
+
+        return SubpixelDeployment(model, fold_first=True).eval()
     deployed = copy.deepcopy(model).eval()
     return fuse_reparameterised_convolutions(deployed)
 

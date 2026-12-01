@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "seed": 0,
+  "recordings": ["01.00", "01.01", "03.00"],
+  "methods": ["FAST", "CellMincer", "DeepCAD-RT"],
+  "gpu_seconds_limit": 86400,
+  "job_seconds_limit": 28800,
+  "max_gpu_workers": 2,
+  "gpu_free_reserve_mib": 2048,
+  "host_free_reserve_gib": 8,
+  "training_precision": "fp32",
+  "FAST": {
+    "seconds_limit": 7200,
+    "commit": "6f92663f7a36589507cac57c8d24cfd8adbce7b1",
+    "epochs": 100,
+    "channels": 4,
+    "f_maps": [64, 64, 64],
+    "lr": 0.0001,
+    "weight_decay": 0.9,
+    "amsgrad": true
+  },
+  "CellMincer": {
+    "seconds_limit": 28800,
+    "commit": "8cc2dd3192671e4287c16a3a92c4ccdbd2eb7942",
+    "iterations": 80000,
+    "config": "configs/train/train_example_config_default.yaml",
+    "preprocess_config": "configs/preprocess/preprocess_example_config.yaml",
+    "preprocess_device": "cpu",
+    "n_batch": 10
+  },
+  "DeepCAD-RT": {
+    "seconds_limit": 14400,
+    "commit": "0f53a5e09b4355d03b5ab2d9923b6caa96ddd643",
+    "epochs": 10,
+    "patches_per_epoch": 6000,
+    "patch_t": 150,
+    "patch_xy": 150,
+    "f_maps": 16,
+    "lr": 0.00005,
+    "betas": [0.5, 0.999]
+  },
+  "bootstrap": {
+    "outer_unit": "recording",
+    "inner_unit": "contiguous_time_block",
+    "block_frames": 150,
+    "sensitivity_block_frames": [75, 300],
+    "replicates": 10000,
+    "seed": 20261013,
+    "interval": "descriptive_95_percentile",
+    "estimand": "conditional_on_fixed_seed0_checkpoints"
+  }
+}

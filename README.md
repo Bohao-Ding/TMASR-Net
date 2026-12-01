@@ -67,6 +67,7 @@ See [Python usage](docs/usage.md) for dataset, training and inference examples, 
 | [Native comparisons](docs/external_comparison.md) | Evaluation performance, method-specific inputs, conditional bootstrap and signed amplitudes |
 | [Event ROC](docs/event_roc_correction.md) | Corrected frame indexing and final event-detection endpoints |
 | [Python usage](docs/usage.md) | Model creation and reusable training/inference interfaces |
+| [Calcium imaging experiments](docs/calcium_imaging_reproduction.md) | Later optical tests, causal window controls, fixed animal cohorts and DeepCAD-RT comparison |
 | [Reproduction](docs/reproduction.md) | Data paths and the locked historical study |
 | [Historical evidence](evidence/README.md) | Capacity and design-study source tables |
 | [Data and licensing](docs/data_and_licensing.md) | Data sources, public contents and third-party terms |

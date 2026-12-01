@@ -1,0 +1,82 @@
+{
+  "dandiset": "000168",
+  "version": "draft",
+  "license": [
+    "spdx:CC-BY-4.0"
+  ],
+  "source": "https://dandiarchive.org/dandiset/000168",
+  "assets": [
+    {
+      "indicator": "jGCaMP8f",
+      "subject": "ANM471994",
+      "path": "jGCaMP8f/jGCaMP8f_ANM471994_cell06.nwb",
+      "asset_id": "c442f0bf-49e1-46b8-b9c8-e9d1d7cdcc35",
+      "bytes": 1709176977,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/6ec/39b/6ec39b7e-eb9a-4577-a59b-5920cbd2d3ba"
+    },
+    {
+      "indicator": "jGCaMP8f",
+      "subject": "ANM478407",
+      "path": "jGCaMP8f/jGCaMP8f_ANM478407_cell05.nwb",
+      "asset_id": "068533f7-b682-4071-8999-ca8d800f18a8",
+      "bytes": 1813547135,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/d40/572/d40572a9-6356-4ebb-9746-20d474b255c5"
+    },
+    {
+      "indicator": "jGCaMP8f",
+      "subject": "ANM478411",
+      "path": "jGCaMP8f/jGCaMP8f_ANM478411_cell05.nwb",
+      "asset_id": "96273067-1b3a-468a-ae46-c17e03a57e06",
+      "bytes": 1988499505,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/570/3c8/5703c874-8821-4388-bf99-c73114934548"
+    },
+    {
+      "indicator": "jGCaMP8m",
+      "subject": "ANM479115",
+      "path": "jGCaMP8m/jGCaMP8m_ANM479115_cell08.nwb",
+      "asset_id": "0cea0f66-69a7-48ea-af55-d90ee0815988",
+      "bytes": 2002123827,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/a60/15f/a6015f7c-b790-4ee9-9857-d5f602e598c6"
+    },
+    {
+      "indicator": "jGCaMP8m",
+      "subject": "ANM479569",
+      "path": "jGCaMP8m/jGCaMP8m_ANM479569_cell05.nwb",
+      "asset_id": "57103541-341e-4b21-9344-d5d00e3f8555",
+      "bytes": 2128947599,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/862/4b4/8624b4e8-7c96-416a-be1e-30954bdff874"
+    },
+    {
+      "indicator": "jGCaMP8m",
+      "subject": "ANM472180",
+      "path": "jGCaMP8m/jGCaMP8m_ANM472180_cell05.nwb",
+      "asset_id": "69e86f84-3239-409a-a05a-48175ea11bc1",
+      "bytes": 2237931804,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/a62/a0b/a62a0bf5-9c5c-4543-b726-07d42ffee972"
+    },
+    {
+      "indicator": "jGCaMP8s",
+      "subject": "ANM472182",
+      "path": "jGCaMP8s/jGCaMP8s_ANM472182_cell09.nwb",
+      "asset_id": "a17c4ca4-6fcd-460e-9f6e-602072107e0b",
+      "bytes": 1935484232,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/1ce/640/1ce6406c-2350-4499-80b8-1083a620975a"
+    },
+    {
+      "indicator": "jGCaMP8s",
+      "subject": "ANM479116",
+      "path": "jGCaMP8s/jGCaMP8s_ANM479116_cell01.nwb",
+      "asset_id": "eec71d27-3ec4-40fa-a8f0-3be4d4082294",
+      "bytes": 1943891464,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/84c/122/84c1221e-1d39-4f00-89e1-84be8d7b5423"
+    },
+    {
+      "indicator": "jGCaMP8s",
+      "subject": "ANM479120",
+      "path": "jGCaMP8s/jGCaMP8s_ANM479120_cell03.nwb",
+      "asset_id": "bf1f5149-535a-4776-94b0-08e82b559a74",
+      "bytes": 1993113619,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/961/ddd/961ddd74-7c5e-49ea-8302-6709c281589c"
+    }
+  ]
+}

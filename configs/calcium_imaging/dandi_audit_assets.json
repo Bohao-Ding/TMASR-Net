@@ -1,0 +1,58 @@
+{
+  "dandiset": "000168",
+  "version": "draft",
+  "license": [
+    "spdx:CC-BY-4.0"
+  ],
+  "source": "https://dandiarchive.org/dandiset/000168",
+  "assets": [
+    {
+      "indicator": "jGCaMP8f",
+      "subject": "ANM478410",
+      "path": "jGCaMP8f/jGCaMP8f_ANM478410_cell04.nwb",
+      "asset_id": "cdfbfdce-dce3-48c9-8122-375e4ff5489c",
+      "bytes": 3921400929,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/fcd/c93/fcdc939d-5713-4e86-9ee8-a001bce1954c"
+    },
+    {
+      "indicator": "jGCaMP8f",
+      "subject": "ANM471993",
+      "path": "jGCaMP8f/jGCaMP8f_ANM471993_cell01.nwb",
+      "asset_id": "df23706e-ccf7-4924-be8c-0b70369a0983",
+      "bytes": 9137346454,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/6c9/171/6c9171f7-de80-464d-bc47-fdb49c6ca0cd"
+    },
+    {
+      "indicator": "jGCaMP8m",
+      "subject": "ANM479570",
+      "path": "jGCaMP8m/jGCaMP8m_ANM479570_cell02.nwb",
+      "asset_id": "de730949-dd2b-44d5-b6c8-0f433f61609b",
+      "bytes": 4304998738,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/d58/7da/d587da51-cfde-496b-95c6-5b9d8fdbf3af"
+    },
+    {
+      "indicator": "jGCaMP8m",
+      "subject": "ANM479118",
+      "path": "jGCaMP8m/jGCaMP8m_ANM479118_cell01.nwb",
+      "asset_id": "06b9bf86-d9ac-458b-b3cd-b703242272ef",
+      "bytes": 6085084520,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/407/44b/40744b07-f818-44cf-a357-9031e4599bcd"
+    },
+    {
+      "indicator": "jGCaMP8s",
+      "subject": "ANM479119",
+      "path": "jGCaMP8s/jGCaMP8s_ANM479119_cell05.nwb",
+      "asset_id": "a129dc76-f6ec-43dc-9c2b-927641330fe0",
+      "bytes": 4136458238,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/8d3/25f/8d325f63-841d-48e0-809c-01d6d810ce33"
+    },
+    {
+      "indicator": "jGCaMP8s",
+      "subject": "ANM472181",
+      "path": "jGCaMP8s/jGCaMP8s_ANM472181_cell04.nwb",
+      "asset_id": "2c92715a-9db2-4771-993b-ca2b98e86333",
+      "bytes": 8262818621,
+      "source": "https://dandiarchive.s3.amazonaws.com/blobs/332/12d/33212d66-fb93-4aca-8072-3801924c4e44"
+    }
+  ]
+}

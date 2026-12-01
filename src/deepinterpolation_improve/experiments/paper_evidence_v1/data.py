@@ -50,8 +50,19 @@ def recording_normalisation(frame_paths: list[Path], source_frame_count: int = 1
 def read_split_manifest(path: str | Path) -> dict[str, Any]:
     with Path(path).open("r", encoding="utf-8") as handle:
         split = json.load(handle)
-    if 0 in [int(value) for value in split["input_offsets"]]:
+    offsets = [int(value) for value in split["input_offsets"]]
+    if not offsets:
+        raise ValueError("Split manifest must declare at least one neighbour offset")
+    if 0 in offsets:
         raise ValueError("The centre frame must not be included in model inputs")
+    if len(set(offsets)) != len(offsets):
+        raise ValueError("Split manifest contains repeated input offsets")
+    if "raw_splits" in split:
+        ranges = sorted(tuple(map(int, split["raw_splits"][name])) for name in ("train", "val", "test"))
+        if any(start < 0 or end < start for start, end in ranges):
+            raise ValueError("Invalid raw split range")
+        if any(left[1] >= right[0] for left, right in zip(ranges, ranges[1:])):
+            raise ValueError("Raw split ranges overlap")
     return split
 
 
@@ -71,8 +82,14 @@ class NeurofinderCentreFrameDataset(Dataset):
         self.manifest = read_split_manifest(split_manifest)
         self.offsets = tuple(int(value) for value in self.manifest["input_offsets"])
         start, end = (int(value) for value in self.manifest["purged_splits"][split_name])
-        if start < 0 or end >= len(self.frame_paths) or start > end:
-            raise ValueError(f"Invalid {split_name} range [{start}, {end}]")
+        total = len(self.frame_paths)
+        if self.manifest.get("total_frames", total) != total:
+            raise ValueError("Split manifest frame count does not match the recording")
+        raw_start, raw_end = self.manifest.get("raw_splits", {}).get(split_name, (0, total - 1))
+        first_used = start + min(0, *self.offsets)
+        last_used = end + max(0, *self.offsets)
+        if not 0 <= int(raw_start) <= first_used <= last_used <= int(raw_end) < total or start > end:
+            raise ValueError(f"{split_name} centres or neighbours fall outside the source split")
         self.centre_indices = tuple(range(start, end + 1))
         self.normalisation = normalisation
         self.split_name = split_name
@@ -108,7 +125,9 @@ class NeurofinderCentreFrameDataset(Dataset):
 
 def build_recording_datasets(dataset_root: str | Path, split_manifest: str | Path):
     frames = find_frames(dataset_root)
-    normalisation = recording_normalisation(frames)
+    split = read_split_manifest(split_manifest)
+    train_start, train_end = split.get("raw_splits", {}).get("train", (0, len(frames) - 1))
+    normalisation = recording_normalisation(frames[int(train_start):int(train_end) + 1])
     datasets = {
         name: NeurofinderCentreFrameDataset(
             dataset_root=dataset_root,
