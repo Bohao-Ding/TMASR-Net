@@ -34,6 +34,12 @@ Clone [DeepCAD-RT](https://github.com/cabooster/DeepCAD-RT) into `.external_meth
 
 After preparing the paired optical inputs and calibrations, run `python scripts/run_spectral_native.py --notebook` for the five-epoch DeepCAD-RT comparison. This branch uses DeepCAD-RT's odd/even patch training on the first 900 frames and scores 650 common test centres per recording. It writes image PSNR and signed fixed-time relative amplitude errors. It evaluates four recordings, including `zebrafish_01`, which already had a five-epoch run in the original study. The command without `--notebook` runs the separate native comparison, with output under its own directory.
 
+## Runtime
+
+With both native comparisons and the window-length checkpoints available, run `python scripts/benchmark_jei_native.py`. Install the upstream model dependencies in the active environment. The script takes 800 decoded frames per recording and times the return of the common 650 outputs. It runs one warm-up and three timed rounds with FP32 eager execution and cuDNN TF32. It writes wall time and CUDA forward time to `artifacts/spectral_evidence_20261127/jei_native/`.
+
+For matched Graph and eager timings, run `python scripts/benchmark_folded_subpixel.py` after the window-length runs. The warm TIFF benchmark includes file reads, normalization, inference and return to host memory. At 30 Hz, the symmetric 60-neighbour window adds one second of acquisition look-ahead separately from processing time.
+
 ## Spike-timed recordings and causal windows
 
 The three manifests in [`configs/calcium_imaging/`](../configs/calcium_imaging/) identify disjoint groups of nine development animals, six confirmation animals and six later audit animals from [DANDI 000168](https://dandiarchive.org/dandiset/000168). The manifests contain asset references and file sizes. The two freeze files specify the methods, endpoints and exact ordering of the independent cohorts. Each animal's early unlabeled segment can be used for within-recording fitting. The later scoring segment and spike labels are held out from that fitting.

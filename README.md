@@ -1,81 +1,31 @@
 # TMASR-Net
 
-Self-supervised image-sequence denoising and reconstruction with temporal-mean anchoring and compact sub-pixel residual learning.
+[中文](README.zh-CN.md)
 
-[English](README.md) | [中文](README.zh-CN.md)
+TMASR-Net denoises calcium-imaging movies without clean training targets. It adds a learned subpixel correction to the full-resolution mean of neighbouring frames. At inference, the input rearrangement can be folded into the first convolution.
 
-The **Temporal-Mean-Anchored Sub-pixel Residual Network (TMASR-Net)** predicts a centre frame from its temporal neighbours. A parameter-free, full-resolution neighbour mean bypasses the encoder–decoder. The residual branch retains the unaveraged neighbours and jointly processes their temporal and spatial-phase channels on quarter-area grids. A zero-initialized head makes the initial prediction equal to the neighbour mean. Excluding the centre frame enables self-supervised training without clean references.
+## Quick start
 
-![DeepInterpolation and TMASR-Net](results/figure/architecture_comparison.png)
-
-The residual U-Net uses encoder widths 8/16/32, a 64-channel bottleneck and a zero-initialized output head. Experiments use Neurofinder calcium-imaging recordings and synthetic sequences.
-
-## Main results
-
-With matched **w30 inputs (60 neighbours)**, compared with reproduced original-architecture DeepInterpolation:
-
-| Measurement | TMASR-Net result |
-|---|---|
-| Parameters | **139,204**, versus 15,704,769: **112.8-fold reduction** |
-| Convolution arithmetic | **80.4–83.9-fold reduction** |
-| Isolated model-forward time | **3.7–4.2-fold speedup** versus DI-MAE on the same device, batch 1, FP16, channels-last |
-| Observed-frame validation PSNR | Less than **0.009 dB lower than DI-MSE** on each of three recordings; validation-selected checkpoints |
-
-Forward timing uses DI-MAE; the PSNR comparison uses DI-MSE. These are matched model-level measurements. File-processing costs, native-method comparisons and their input conditions are reported separately.
-
-**[Browse all completed experiments](results/README.md)** · [Experiment catalog](results/experiments.csv) · [Full scalar results](results/results.csv)
-
-The catalog contains **136 experiment entries and 17,117 scalar rows**, covering capacity, design controls, temporal windows, simulation, ROI analyses, native FAST/CellMincer/DeepCAD-RT comparisons and conditional paired bootstrap. Completed controls are retained regardless of whether they improve the baseline.
-
-## Installation
-
-Requires Python 3.10+ and PyTorch 2.8+. Install a PyTorch build appropriate for your CPU or CUDA environment, then:
+Requires Python 3.10+ and PyTorch 2.8+. From a clone of this repository, with a PyTorch build installed for your device:
 
 ```sh
-git clone https://github.com/Bohao-Ding/TMASR-Net.git
-cd TMASR-Net
-python -m venv .venv
+python -m pip install -e .
 ```
 
-Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell, or `source .venv/bin/activate` on Linux/macOS, then:
-
-```sh
-python -m pip install -e ".[test]"
-```
-
-The Python distribution remains `dip-lite-denoising`; imports use `deepinterpolation_improve`, and the experiment command is `dip-evidence`.
-
-## Create TMASR-Net
-
-```python
+~~~python
 from deepinterpolation_improve.experiments.paper_evidence_v1.models import create_variant
 
-model = create_variant("paper_subpixel_b8d3_mse", input_channels=60)
-model.eval()
-```
+model = create_variant("paper_subpixel_b8d3_mse", input_channels=4)
+~~~
 
-Inputs have shape `[batch, neighbours, height, width]` and exclude the target frame. Use `input_channels=4` for w2, with 123,076 parameters. The model identifier preserves compatibility with existing experiments. `compact_di` is a separate full-resolution control.
+The input is a stack of neighbouring frames with the centre frame withheld. See [Python usage](docs/usage.md) for training and inference.
 
-See [Python usage](docs/usage.md) for dataset, training and inference examples, and [reproduction](docs/reproduction.md) for the historical design-study workflow and local data configuration.
+## Calcium-imaging benchmarks
 
-## Documentation
+On four recordings, the folded implementation took **1.83–2.11 ms per returned frame** on already decoded clips, faster than the tested PyTorch implementations of FAST and DeepCAD-RT. In the separate warm TIFF benchmark, folding improved both execution modes relative to the same-weight explicit rearrangement. Relative to the matched full-resolution model, it was faster with CUDA Graph replay and slightly slower in eager mode.
 
-| Document | Contents |
-|---|---|
-| [Final results](results/README.md) | Experiment categories, measurement definitions and complete scalar tables |
-| [Technical explanation](docs/technical_report.md) · [中文](docs/technical_report.zh-CN.md) | Architecture, matched comparisons, design controls and measurement scope |
-| [Native comparisons](docs/external_comparison.md) | Evaluation performance, method-specific inputs, conditional bootstrap and signed amplitudes |
-| [Event ROC](docs/event_roc_correction.md) | Corrected frame indexing and final event-detection endpoints |
-| [Python usage](docs/usage.md) | Model creation and reusable training/inference interfaces |
-| [Calcium imaging experiments](docs/calcium_imaging_reproduction.md) | Later optical tests, causal window controls, fixed animal cohorts and DeepCAD-RT comparison |
-| [Reproduction](docs/reproduction.md) | Data paths and the locked historical study |
-| [Historical evidence](evidence/README.md) | Capacity and design-study source tables |
-| [Data and licensing](docs/data_and_licensing.md) | Data sources, public contents and third-party terms |
+Five-epoch DeepCAD-RT gave lower fixed-time optical amplitude error at similar reference PSNR. In held-out mice, exchanging frames at or after the spike at fixed weights accounted for most of the symmetric model's excess pre-spike contrast over raw fluorescence.
 
-## Data and provenance
+[Reproduce the calcium-imaging experiments](docs/calcium_imaging_reproduction.md) · [Earlier experiments](results/README.md) · [Data sources and licensing](docs/data_and_licensing.md)
 
-Original recordings are obtained from [Neurofinder](https://github.com/codeneuro/neurofinder). This repository shares code, derived scalar measurements and explanatory artwork; it does not distribute raw/reconstructed image arrays or trained weights. Real-recording PSNR uses noisy observed frames; clean-reference metrics refer to simulation. Split, seed, metric and timing conditions accompany the results.
-
-The architecture schematic was generated with OpenAI imagegen and revised on 17 October 2026; the interface did not expose a model version. Numerical results come from recorded experiments.
-
-The sequence-learning principle follows Lecoq et al., [DeepInterpolation, Nature Methods (2021)](https://doi.org/10.1038/s41592-021-01285-2). This is an independent PyTorch implementation. Independently authored code is covered by [MIT](LICENSE); method and third-party provenance are recorded in [NOTICE](NOTICE.md) and [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md).
+Raw recordings, reconstruction arrays and trained checkpoints are obtained or generated separately. Project-authored code is under the [MIT License](LICENSE).
