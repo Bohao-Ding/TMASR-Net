@@ -22,10 +22,8 @@ model = create_variant("paper_subpixel_b8d3_mse", input_channels=4)
 
 ## 钙成像评估
 
-在四条已解码录像上，折叠版处理耗时为 **1.83–2.11 ms/输出帧**，快于本实验测试的 FAST 和 DeepCAD-RT PyTorch 实现。另测预热 TIFF 路径时，折叠版相对同权重显式重排版在两种执行模式下均提速。相对匹配的全分辨率模型，折叠版在 CUDA Graph 回放下更快，在 eager 模式下略慢。
+在四条已解码录像（442 × 442 至 492 × 492 像素）上，折叠版在本实验平台耗时 **1.83–2.11 ms/输出帧**。五轮 DeepCAD-RT 在相近 PSNR 下的幅值误差更低。
 
-五轮 DeepCAD-RT 在相近参考 PSNR 下取得了更低的固定时刻光学幅值误差。在独立留出的鼠中，固定权重换帧显示，放电时刻及之后的输入解释了对称模型相对原始荧光的大部分尖峰前超额。
+[复现步骤](docs/calcium_imaging_reproduction.md) · [实验协议与参数](docs/calcium_protocol.md) · [数据来源与许可](docs/data_and_licensing.md)
 
-[钙成像实验复现](docs/calcium_imaging_reproduction.md) · [早期实验](results/README.md) · [数据来源与许可](docs/data_and_licensing.md)
-
-原始录像、重建数组和训练权重需自行取得或生成。项目原创代码采用 [MIT 许可](LICENSE)。
+录像和权重单独获取。项目原创代码采用 [MIT 许可](LICENSE)。

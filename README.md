@@ -22,10 +22,8 @@ The input is a stack of neighbouring frames with the centre frame withheld. See 
 
 ## Calcium-imaging benchmarks
 
-On four recordings, the folded implementation took **1.83–2.11 ms per returned frame** on already decoded clips, faster than the tested PyTorch implementations of FAST and DeepCAD-RT. In the separate warm TIFF benchmark, folding improved both execution modes relative to the same-weight explicit rearrangement. Relative to the matched full-resolution model, it was faster with CUDA Graph replay and slightly slower in eager mode.
+On four decoded recordings (442 × 442 to 492 × 492 pixels), folded TMASR-Net took **1.83–2.11 ms per output frame** on the test platform. Five-epoch DeepCAD-RT had lower amplitude error at similar PSNR.
 
-Five-epoch DeepCAD-RT gave lower fixed-time optical amplitude error at similar reference PSNR. In held-out mice, exchanging frames at or after the spike at fixed weights accounted for most of the symmetric model's excess pre-spike contrast over raw fluorescence.
+[Reproduction guide](docs/calcium_imaging_reproduction.md) · [Protocols and parameters](docs/calcium_protocol.md) · [Data and licensing](docs/data_and_licensing.md)
 
-[Reproduce the calcium-imaging experiments](docs/calcium_imaging_reproduction.md) · [Earlier experiments](results/README.md) · [Data sources and licensing](docs/data_and_licensing.md)
-
-Raw recordings, reconstruction arrays and trained checkpoints are obtained or generated separately. Project-authored code is under the [MIT License](LICENSE).
+Recordings and checkpoints are separate. Project code uses the [MIT License](LICENSE).
