@@ -1,4 +1,6 @@
-# Reproducing the calcium-imaging results (r10)
+# Reproducing the calcium-imaging results (archived r10)
+
+For the current model use [two-map TMASR-Net](tmasr.md). Table numbers and timing results below refer to the earlier uncompressed model.
 
 See [protocols and parameters](calcium_protocol.md) for the split boundaries, scoring rules and table map. Start with one of the two routes below.
 

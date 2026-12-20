@@ -1,6 +1,8 @@
 # Python usage
 
-## TMASR-Net
+For the final two-map model, see [TMASR-Net training, conversion and inference](tmasr.md). The examples below use the original backbone and generic training interface.
+
+## Uncompressed backbone
 
 ```python
 from deepinterpolation_improve.experiments.paper_evidence_v1.models import create_variant
@@ -11,7 +13,7 @@ model.eval()
 
 The input is `[batch, neighbours, height, width]`, with the complete target frame excluded. The output is `[batch, 1, height, width]`. The 60-neighbour configuration has 139,204 parameters; four neighbours give 123,076. The registry string is retained for compatibility with recorded experiments. Creating a model does not load trained weights.
 
-`compact_di` and the `bf*_d*_...` variants below are full-resolution architectural controls. They do not create the mean-anchored sub-pixel TMASR-Net. The TIFF examples use TMASR-Net with the reusable dataset, trainer and inference interfaces; they are not a reproduction of every published experiment.
+`compact_di` and the `bf*_d*_...` variants below are full-resolution architectural controls. They do not create the mean-anchored sub-pixel TMASR-Net. The four-neighbour TIFF examples use the uncompressed backbone with the reusable dataset, trainer and inference interfaces; they are not a reproduction of every published experiment.
 
 ## Other registered U-Net controls
 

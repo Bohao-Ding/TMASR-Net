@@ -1,4 +1,6 @@
-# Calcium-imaging protocol and parameters (r10)
+# Calcium-imaging protocol and parameters (archived r10)
+
+For the current model use [two-map TMASR-Net](tmasr.md). Table numbers and timing results below refer to the earlier uncompressed model.
 
 [Run the experiments](calcium_imaging_reproduction.md) · [Data sources and licensing](data_and_licensing.md) · [Animal manifests and frozen protocols](../configs/calcium_imaging/)
 
