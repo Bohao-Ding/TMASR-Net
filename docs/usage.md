@@ -1,6 +1,6 @@
 # Python usage
 
-For the final two-map model, see [TMASR-Net training, conversion and inference](tmasr.md). The examples below use the original backbone and generic training interface.
+For the final two-map model, see [TMASR-Net training, conversion and inference](jei/README.md). The examples below use the original backbone and generic training interface.
 
 ## Uncompressed backbone
 

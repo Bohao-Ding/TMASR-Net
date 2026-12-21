@@ -8,4 +8,4 @@ Source tables and measurements for two completed studies:
 
 The original private path mapping is replaced by the repository-relative `paper_evidence_v1/tables/source_mapping.public.csv`. These files contain derived metrics, metadata and rendered plots, without model weights or recoverable image arrays.
 
-Use the [final result catalog](../results/README.md) for all 136 experiments and 17,117 scalar endpoints, including later native comparisons and amplitude analyses. See [reproduction](../docs/reproduction.md) and [data provenance](../docs/data_and_licensing.md) for reuse.
+Use the [historical result catalogue](../archive/results/README.md) for all 136 experiments and 17,117 scalar endpoints, including later native comparisons and amplitude analyses. See [reproduction](../archive/docs/reproduction.md) and [data provenance](../docs/data_and_licensing.md) for reuse.

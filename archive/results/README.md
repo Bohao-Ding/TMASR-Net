@@ -1,6 +1,6 @@
 # Historical experimental results
 
-This catalogue covers earlier TMASR-Net architectures and control experiments. The 60-frame comparison below evaluates the uncompressed backbone. For the current model with two temporal projections and a bounded correction, see the [training and inference guide](../docs/tmasr.md).
+This catalogue covers earlier TMASR-Net architectures and control experiments. The 60-frame comparison below evaluates the uncompressed backbone. For the current model with two temporal projections and a bounded correction, see the [training and inference guide](../../docs/jei/README.md).
 
 The catalogue contains 136 experiment entries and 17,117 rows of scalar results. The capacity study includes 405 training runs and 135 evaluations of deterministic baselines. The attribution study includes 252 training runs and nine temporal-mean baselines. The tables include completed controls regardless of whether they improved on the baseline.
 

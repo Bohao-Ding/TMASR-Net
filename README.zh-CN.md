@@ -6,9 +6,13 @@ TMASR-Net（temporal-mean-anchored subpixel residual network）是一种用于�
 
 ## 方法与计算量
 
+[![TMASR-Net 推理架构、双时间投影和有界校正](docs/jei/architecture_tmasr.png)](docs/jei/architecture_tmasr.png)
+
+**TMASR-Net 推理过程。**（a）利用目标帧前后各 30 帧重建目标帧。（b）两组时间权重及其对应的投影图与卷积核。（c）利用最近的 12 帧进行有界校正。图中示例取自 [X. Li 的小鼠钙成像数据](https://doi.org/10.5281/zenodo.6321543)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。
+
 训练完成后，[模型转换程序](src/deepinterpolation_improve/tmasr.py)将 60 帧输入投影为两幅图像。第一幅图像为按比例缩放的时间均值图，第二幅图像使用从已训练网络第一层提取的权重来表征信号随时间的变化。网络对这两幅图像进行空间滤波，再利用目标帧前后各 6 帧对预测结果进行有界校正。转换过程无需重新训练。
 
-在 490 × 490 像素的分辨率下，转换后每个输出帧所需的乘加运算次数（MACs）从 16.39 亿次降至 6.86 亿次，**减少了 58.1%**。[计算量统计](docs/tmasr.md#3-check-the-result)不包括两种模型共有的时间均值计算、逐元素运算和数据传输。实际推理耗时取决于硬件和软件配置。
+在 490 × 490 像素的分辨率下，转换后每个输出帧所需的乘加运算次数（MACs）从 16.39 亿次降至 6.86 亿次，**减少了 58.1%**。[计算量统计](docs/jei/README.md#3-check-the-result)不包括两种模型共有的时间均值计算、逐元素运算和数据传输。实际推理耗时取决于硬件和软件配置。
 
 ## 安装与验证
 
@@ -21,7 +25,7 @@ python -m pytest -q tests/paper_evidence_v1/test_tmasr.py
 
 ## 视频降噪
 
-仓库不提供原始视频或训练好的模型权重。可按照[训练指南](docs/tmasr.md#1-obtain-a-60-neighbour-checkpoint)在 CUDA 环境下训练模型。若已有以 60 帧为输入的模型权重文件（`best.pt`，状态字典存放在 `model` 键下），可运行以下命令在 CPU 上推理。使用 GPU 时，请添加 `--device cuda`。
+仓库不提供原始视频或训练好的模型权重。可按照[训练指南](docs/jei/README.md#1-obtain-a-60-neighbour-checkpoint)在 CUDA 环境下训练模型。若已有以 60 帧为输入的模型权重文件（`best.pt`，状态字典存放在 `model` 键下），可运行以下命令在 CPU 上推理。使用 GPU 时，请添加 `--device cuda`。
 
 ```sh
 python scripts/denoise_tmasr.py best.pt movie.npy denoised.npy
@@ -37,8 +41,8 @@ python scripts/denoise_tmasr.py best.pt movie.npy denoised.npy
 
 ## 文档与数据
 
-- [训练、模型转换与评估](docs/tmasr.md)介绍双投影模型、评估所用的时间窗口及数据来源。
+- [训练、模型转换与评估](docs/jei/README.md)介绍双投影模型、评估所用的时间窗口及数据来源。
 - [Python 示例](docs/usage.md)介绍未压缩的主干网络和通用训练接口。
-- [历史实验结果](results/README.md)与[配套数据](evidence/README.md)记录早期网络结构和对照实验。其中的运行时间仅适用于各项实验所测试的配置。
+- [历史实验与结果](archive/README.md)与[配套数据](evidence/README.md)记录早期网络结构和对照实验。其中的运行时间仅适用于各项实验所测试的配置。
 
 原创代码采用 [MIT 许可证](LICENSE)。外部数据与软件的使用条件见[数据获取与许可说明](docs/data_and_licensing.md)和[第三方声明](THIRD_PARTY_NOTICES.md)。

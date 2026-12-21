@@ -1,8 +1,8 @@
 # Calcium-imaging protocol and parameters (archived r10)
 
-For the current model use [two-map TMASR-Net](tmasr.md). Table numbers and timing results below refer to the earlier uncompressed model.
+For the current model use [two-map TMASR-Net](../../docs/jei/README.md). Table numbers and timing results below refer to the earlier uncompressed model.
 
-[Run the experiments](calcium_imaging_reproduction.md) · [Data sources and licensing](data_and_licensing.md) · [Animal manifests and frozen protocols](../configs/calcium_imaging/)
+[Run the experiments](calcium_imaging_reproduction.md) · [Data sources and licensing](../../docs/data_and_licensing.md) · [Animal manifests and frozen protocols](../../configs/calcium_imaging/)
 
 Frame numbers start at zero. Intervals include the left endpoint and exclude the right. A neighbour count excludes the centre frame. In symmetric runs, window w means w observations on each side. Paths below are relative to artifacts/spectral_evidence_20261127/.
 

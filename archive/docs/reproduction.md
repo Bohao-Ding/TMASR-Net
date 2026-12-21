@@ -4,7 +4,7 @@ The [result catalog](../results/README.md) contains the completed experimental e
 
 ## Install and inspect
 
-Follow the [installation instructions](../README.md#installation). [Python usage](usage.md) shows TMASR-Net and the separate full-resolution controls. The synthetic example can list the reusable U-Net variants without training:
+Follow the [installation instructions](../../README.md#installation-and-verification). [Python usage](../../docs/usage.md) shows TMASR-Net and the separate full-resolution controls. The synthetic example can list the reusable U-Net variants without training:
 
 ```sh
 python examples/quickstart_synthetic.py --list-variants
@@ -53,7 +53,7 @@ dip-evidence paper-report --paths configs/paths.local.json --execute
 ## Inspect recorded evidence
 
 - [Final scalar results](../results/results.csv): all experiment categories, with splits, seeds, units and measurement conditions.
-- [Historical evidence](../evidence/README.md): capacity and design-study source tables.
+- [Historical evidence](../../evidence/README.md): capacity and design-study source tables.
 - [Native comparisons](external_comparison.md): method-specific information rules, validation coverage and conditional bootstrap.
 - [Event ROC](event_roc_correction.md): corrected original-frame lookup.
 

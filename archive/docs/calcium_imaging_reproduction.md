@@ -1,6 +1,6 @@
 # Reproducing the calcium-imaging results (archived r10)
 
-For the current model use [two-map TMASR-Net](tmasr.md). Table numbers and timing results below refer to the earlier uncompressed model.
+For the current model use [two-map TMASR-Net](../../docs/jei/README.md). Table numbers and timing results below refer to the earlier uncompressed model.
 
 See [protocols and parameters](calcium_protocol.md) for the split boundaries, scoring rules and table map. Start with one of the two routes below.
 
@@ -60,7 +60,7 @@ python scripts/summarize_causal_reference.py simulation
 
 ### Native baselines
 
-Clone [DeepCAD-RT](https://github.com/cabooster/DeepCAD-RT) into `.external_methods/DeepCAD-RT`. For the general native comparison, also clone [FAST](https://github.com/FDU-donglab/FAST) into `.external_methods/FAST` and generate the window-length checkpoints described above. Use each upstream checkout and its dependencies at the revision recorded in [`configs/external_comparison_v1.json`](../configs/external_comparison_v1.json).
+Clone [DeepCAD-RT](https://github.com/cabooster/DeepCAD-RT) into `.external_methods/DeepCAD-RT`. For the general native comparison, also clone [FAST](https://github.com/FDU-donglab/FAST) into `.external_methods/FAST` and generate the window-length checkpoints described above. Use each upstream checkout and its dependencies at the revision recorded in [`configs/external_comparison_v1.json`](../../configs/external_comparison_v1.json).
 
 Run both commands. The first prepares the FAST and common-frame results, including earlier short-budget controls. The second produces the five-epoch terminal checkpoint reported in Table 2. The native comparison uses the low-signal training prefix and scores 650 common centres per recording.
 
@@ -83,7 +83,7 @@ python scripts/summarize_jei_revision.py
 
 ### Spike-timed recordings and causal windows
 
-The three manifests in [`configs/calcium_imaging/`](../configs/calcium_imaging/) identify disjoint groups of nine development animals, six confirmation animals and six later audit animals from [DANDI 000168](https://dandiarchive.org/dandiset/000168). The manifests contain asset references and file sizes. The two freeze files specify the methods, endpoints and exact ordering of the independent cohorts. Each animal's early unlabeled segment can be used for within-recording fitting. The later scoring segment and spike labels are held out from that fitting.
+The three manifests in [`configs/calcium_imaging/`](../../configs/calcium_imaging/) identify disjoint groups of nine development animals, six confirmation animals and six later audit animals from [DANDI 000168](https://dandiarchive.org/dandiset/000168). The manifests contain asset references and file sizes. The two freeze files specify the methods, endpoints and exact ordering of the independent cohorts. Each animal's early unlabeled segment can be used for within-recording fitting. The later scoring segment and spike labels are held out from that fitting.
 
 ```bash
 python scripts/prepare_spectral_evidence.py dandi

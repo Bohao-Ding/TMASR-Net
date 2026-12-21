@@ -6,7 +6,11 @@
 和图。`LICENSE` 适用于仓库中由项目作者独立创作且未另行声明的材料；它不改变任何第三方
 软件、论文、方法或数据集的权利状态。
 
-[历史实验清单](../evidence/distribution_manifest.json)记录两项早期研究的数据来源、文件大小和完整性信息。其他早期实验的目录与标量结果见[历史实验结果](../results/README.md)。仓库不提供训练好的模型权重、原始图像、预测帧或可还原图像的数组。
+[历史实验清单](../evidence/distribution_manifest.json)记录两项早期研究的数据来源、文件大小和完整性信息。其他早期实验的目录与标量结果见[历史实验结果](../archive/results/README.md)。仓库不提供训练好的模型权重、原始图像、预测帧或可还原图像的数组。
+
+## TMASR-Net 架构图
+
+[架构图](jei/architecture_tmasr.png)中的示例来自 X. Li 于 2022 年公开的[小鼠钙成像数据](https://doi.org/10.5281/zenodo.6321543)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）。图中展示了 mouse 05 的局部图像、模型投影及重建结果。仓库不包含完整记录。
 
 ## Neurofinder
 
