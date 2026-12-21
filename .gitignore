@@ -40,3 +40,8 @@ dist/
 MEMORY.md
 memory.md
 /evidence/paper_evidence_v1/pipeline_summary.json
+
+# Local pytest workspaces and PyTorch compiler caches
+/.pytest_tmp_classic_*/
+/pytest-of-*/
+/torchinductor_*/

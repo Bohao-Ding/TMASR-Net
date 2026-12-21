@@ -6,7 +6,7 @@
 和图。`LICENSE` 适用于仓库中由项目作者独立创作且未另行声明的材料；它不改变任何第三方
 软件、论文、方法或数据集的权利状态。
 
-两项历史研究的来源、大小与完整性元数据见 `evidence/distribution_manifest.json`；该清单只覆盖相应历史证据集合。完整的当前实验目录与标量结果见 [results/](../results/README.md)。公开材料不含 checkpoint/state-dict、原始图像、预测帧或可恢复图像数组。
+[历史实验清单](../evidence/distribution_manifest.json)记录两项早期研究的数据来源、文件大小和完整性信息。其他早期实验的目录与标量结果见[历史实验结果](../results/README.md)。仓库不提供训练好的模型权重、原始图像、预测帧或可还原图像的数组。
 
 ## Neurofinder
 

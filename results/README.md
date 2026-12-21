@@ -1,22 +1,22 @@
-# Experimental results
+# Historical experimental results
 
-TMASR-Net, the Temporal-Mean-Anchored Sub-pixel Residual Network, combines centre-excluded sequence self-supervision with a full-resolution temporal mean, compact spatial representation and a zero-initialized residual head. It learns directly from noisy sequences without clean training references. The primary result is retention of measured reconstruction PSNR with substantially fewer parameters and faster model execution than the original DeepInterpolation architecture.
+This catalogue covers earlier TMASR-Net architectures and control experiments. The 60-frame comparison below evaluates the uncompressed backbone. For the current model with two temporal projections and a bounded correction, see the [training and inference guide](../docs/tmasr.md).
 
-This page shares 136 experiment entries and 17,117 scalar endpoint rows. The capacity collection contains 405 trained runs and 135 deterministic baseline evaluations; the formal attribution study contains 252 trained runs plus nine temporal means. Normally completed controls are included whether their numerical result improves the baseline or not.
+The catalogue contains 136 experiment entries and 17,117 rows of scalar results. The capacity study includes 405 training runs and 135 evaluations of deterministic baselines. The attribution study includes 252 training runs and nine temporal-mean baselines. The tables include completed controls regardless of whether they improved on the baseline.
 
-- [Experiment names, changes and purposes](experiments.csv)
-- [Complete final scalar results](results.csv)
-- [Architecture explanation](figure/architecture_comparison.png)
+- [Experiment descriptions](experiments.csv)
+- [Scalar results](results.csv)
+- [Architecture comparison](figure/architecture_comparison.png)
 
 ## Native comparisons and amplitude diagnostics
 
-[Native comparisons and amplitude analysis](../docs/external_comparison.md) document 12 experiment entries: four native-input profiles, three method-minus-TMASR-Net bootstrap comparisons, one same-weight CellMincer sensitivity and four signed-amplitude analyses. Current performance comparisons use the twelve common evaluation blocks. The CSV additionally preserves historical validation blocks, sensitivity experiments, all 75/150/300-frame bootstrap sensitivities and 24 overall/waveform amplitude summaries; diagnostic context is in the [historical appendix](../docs/historical_native_diagnostics.md). Category tables below summarize the historical design studies; the linked report provides the native-method and amplitude comparisons.
+The [comparison report](../docs/external_comparison.md) covers four native input configurations, three bootstrap comparisons against TMASR-Net, one CellMincer sensitivity analysis with fixed weights and four signed amplitude analyses. The main comparisons use 12 common evaluation blocks. The CSV also includes earlier validation blocks, sensitivity analyses with bootstrap block lengths of 75, 150 and 300 frames, and 24 amplitude summaries. The [historical appendix](../docs/historical_native_diagnostics.md) describes the diagnostic procedures.
 
-The 60-neighbour matched result and four-neighbour native profiles are separate comparisons. FAST uses fewer parameters and has higher native observed-frame scores; native output-frame access/statistical conditions differ. Shared-GPU execution seconds are resource diagnostics, not a new speed ranking. See the report for coverage and exact conditions.
+The matched 60-frame experiment and the four-frame comparisons used different protocols. FAST had fewer parameters and higher observed-frame scores under its native protocol. The methods differed in access to the target frame and in the statistics available during evaluation. Shared GPU workloads also limit direct comparisons of execution times.
 
 ## Core matched comparison
 
-At w30 (60 excluded-centre context frames), TMASR-Net has **139,204** parameters versus **15,704,769** for the original-architecture DI reproduction: **112.8x fewer parameters**. Convolution-only arithmetic is **80.4--83.9x lower**. RTX 5070 Ti batch-1 isolated forward measurements against DI-MAE give **3.7--4.2x speedup** (FP16, channels-last, warmup20, repeats100; ratio of three-seed mean median times).
+With 30 frames on each side of the target (`w30`), the uncompressed TMASR-Net backbone has **139,204 parameters**. The DeepInterpolation (DI) implementation has **15,704,769 parameters**, or 112.8 times as many, and requires 80.4–83.9 times as many convolution operations. In isolated forward passes, DI-MAE took 3.7–4.2 times as long as the backbone. Measurements used an RTX 5070 Ti, FP16, channels-last memory layout, a batch size of one, 20 warm-up iterations and 100 timed iterations. The ratios compare the mean of the median times across three seeds for each model.
 
 | Recording | DI MAE | DI MSE | TMASR-Net (MSE) | TMASR-Net minus DI-MSE |
 |---|---:|---:|---:|---:|
@@ -24,11 +24,13 @@ At w30 (60 excluded-centre context frames), TMASR-Net has **139,204** parameters
 | 01.01 | 28.5024 | 28.7237 | 28.7149 | -0.0089 |
 | 03.00 | 13.2788 | 13.3705 | 13.3642 | -0.0063 |
 
-Values are seed-0 validation PSNR (dB), after 75 epochs and objective-specific validation selection. The MAE-DI/TMASR-Net three-seed results and extra completed MSE-DI seed are separately labelled in the CSV. The objective-controlled five-model design study finds +0.2450/+0.2435 dB for MSE versus MAE and -0.0020/-0.0036 dB for half-grid versus full-grid placement. Its averaged TMASR-Net convolution cost is 1.464 GFLOPs versus Full-resolution MSE network's 5.334 GFLOPs.
+The table reports validation PSNR (dB) for seed 0. Each model was trained for 75 epochs, with checkpoint selection based on its validation objective. The CSV lists the three-seed results for DI-MAE and TMASR-Net and the additional DI-MSE run separately.
+
+In the five-model comparison, changing the training objective from MAE to MSE increased PSNR by 0.2450 and 0.2435 dB in the two comparisons. Moving spatial filtering from the full grid to the half-resolution grid reduced PSNR by 0.0020 and 0.0036 dB. Mean convolution costs were 1.464 GFLOPs for TMASR-Net and 5.334 GFLOPs for the full-resolution MSE model.
 
 ## Model names and provenance
 
-Presentation uses descriptive names: TMASR-Net, full-resolution MAE/MSE networks, sub-pixel MAE network, deeper full-resolution MSE network and factor-4 rearrangement control. Stable registry strings and CSV experiment identifiers preserve historical provenance. The architecture coordinates a full-resolution mean bypass, joint processing of unaveraged temporal/spatial-phase channels on quarter-area grids, and initialization to the mean. Averaging, rearrangement and residual learning are its design foundations.
+The tables use descriptive model names. The CSV files retain the original experiment identifiers and model registry names so that each result can be traced to its configuration. In the historical backbone, the temporal mean passes directly to the output at full resolution. The residual branch processes the individual frames on a grid with half the original height and width. Its output layer is initialized to zero, so the initial prediction equals the temporal mean.
 
 ## Reading the result table
 
