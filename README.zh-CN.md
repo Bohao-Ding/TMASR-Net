@@ -43,6 +43,6 @@ python scripts/denoise_tmasr.py best.pt movie.npy denoised.npy
 
 - [训练、模型转换与评估](docs/jei/README.md)介绍双投影模型、评估所用的时间窗口及数据来源。
 - [Python 示例](docs/usage.md)介绍未压缩的主干网络和通用训练接口。
-- [历史实验与结果](archive/README.md)与[配套数据](evidence/README.md)记录早期网络结构和对照实验。其中的运行时间仅适用于各项实验所测试的配置。
+- [实验数据说明](evidence/README.md)介绍两项早期研究。运行时间仅适用于各自的测试配置。
 
 原创代码采用 [MIT 许可证](LICENSE)。外部数据与软件的使用条件见[数据获取与许可说明](docs/data_and_licensing.md)和[第三方声明](THIRD_PARTY_NOTICES.md)。

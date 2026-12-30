@@ -89,8 +89,7 @@ is excluded. See `docs/data_and_licensing.md` and
 ## Calcium imaging workflows
 
 The calcium imaging scripts stage provider-hosted DeepCAD-RT optical recordings
-and the selected NWB files from DANDI 000168. The source records, file references
-and setup steps are listed in [Calcium imaging experiments](archive/docs/calcium_imaging_reproduction.md).
+and the selected NWB files from DANDI 000168. The [reproduction guide](docs/jei/README.md#3-check-the-result) lists the optical recordings. The [DANDI manifests](configs/calcium_imaging/) identify the NWB files used in the earlier electrophysiology studies.
 The repository distributes the study code, protocol settings and asset references.
 The baseline adapters use separate upstream checkouts of DeepCAD-RT or FAST
 subject to their respective terms.

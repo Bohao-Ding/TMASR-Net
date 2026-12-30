@@ -43,6 +43,6 @@ The model needs at least 61 frames. Output frame `i` corresponds to input frame 
 
 - [Training, conversion and evaluation](docs/jei/README.md) describes the two-projection model, evaluation windows and recording sources.
 - [Python examples](docs/usage.md) cover the uncompressed backbone and the general training interface.
-- [Historical experiments and results](archive/README.md) and [supporting evidence](evidence/README.md) document earlier architectures and experiments. Their runtime measurements apply to the configurations tested in those studies.
+- [Supporting evidence](evidence/README.md) documents two earlier studies. Their timing measurements apply only to the tested configurations.
 
 Original code is available under the [MIT License](LICENSE). See [data access and licensing](docs/data_and_licensing.md) and [third-party notices](THIRD_PARTY_NOTICES.md) for the terms applicable to external resources.
